@@ -137,6 +137,13 @@
           <i data-lucide="type" class="w-3.5 h-3.5 text-gold-300"></i>
           <span>Nombres y Portada</span>
         </button>
+
+        <!-- Switch para probar abrir cajitas antes de diciembre -->
+        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-wine-900/90 border border-gold-400/30 cursor-pointer select-none">
+          <span class="text-xs text-cream-100">Probar abrir cajitas</span>
+          <input id="switch-unlock-preview" type="checkbox" onchange="togglePreviewUnlock(this.checked)" class="sr-only peer" />
+          <div class="relative w-9 h-5 bg-wine-950 rounded-full border border-gold-400/40 peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-cream-50 after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-4"></div>
+        </label>
       </div>
 
       <button type="button" onclick="exportCleanHTML()" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-400 hover:bg-gold-300 text-wine-950 font-bold text-xs sm:text-sm transition shadow cursor-pointer">
@@ -387,6 +394,7 @@
     let CALENDAR_DATA = HAS_EDIT_PARAM ? loadDraftData() : JSON.parse(JSON.stringify(DEFAULT_CALENDAR_DATA));
     let openedDays = loadOpenedDays();
     let isEditMode = HAS_EDIT_PARAM;
+    let previewUnlockAll = false;
     let currentEditingDay = null;
 
     function loadDraftData() {
@@ -418,7 +426,7 @@
     }
 
     function isDayLocked(dayNum) {
-      if (isEditMode) return false;
+      if (isEditMode || previewUnlockAll) return false;
       if (!CALENDAR_DATA.lockFutureDays) return false;
       const now = new Date();
       const month = now.getMonth();
@@ -428,22 +436,45 @@
       return false;
     }
 
-    function toggleEditMode() {
-      isEditMode = !isEditMode;
+    function togglePreviewUnlock(checked) {
+      previewUnlockAll = checked;
+      if (checked) {
+        isEditMode = false;
+        updateEditButtonUI();
+        showToast("Cajitas desbloqueadas para prueba: haz clic para abrirlas y ver las cartas 🎁");
+      } else {
+        showToast("Candados por fecha restaurados 🔒");
+      }
+      renderCalendar();
+    }
+
+    function updateEditButtonUI() {
       const btn = document.getElementById("btn-toggle-edit");
       const label = document.getElementById("edit-btn-label");
-      if (btn && label) {
-        if (isEditMode) {
-          btn.classList.remove("bg-wine-800", "text-cream-50", "border", "border-gold-400/35");
-          btn.classList.add("bg-rose-600", "text-white");
-          label.textContent = "Editando (Haz clic en cualquier día)";
-          showToast("Modo edición activo: toca cualquier día para editarlo ✏️");
-        } else {
-          btn.classList.remove("bg-rose-600", "text-white");
-          btn.classList.add("bg-wine-800", "text-cream-50", "border", "border-gold-400/35");
-          label.textContent = "Probar como mi novia (Candados activos)";
-          showToast("Vista previa de tu novia activa (con candados por fecha) 🔒");
-        }
+      if (!btn || !label) return;
+      if (isEditMode) {
+        btn.classList.remove("bg-wine-800", "text-cream-50", "border", "border-gold-400/35");
+        btn.classList.add("bg-rose-600", "text-white");
+        label.textContent = "Editando (Haz clic en cualquier día)";
+      } else {
+        btn.classList.remove("bg-rose-600", "text-white");
+        btn.classList.add("bg-wine-800", "text-cream-50", "border", "border-gold-400/35");
+        label.textContent = "Activar Edición";
+      }
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      if (isEditMode && previewUnlockAll) {
+        previewUnlockAll = false;
+        const sw = document.getElementById("switch-unlock-preview");
+        if (sw) sw.checked = false;
+      }
+      updateEditButtonUI();
+      if (isEditMode) {
+        showToast("Modo edición activo: toca cualquier día para editarlo ✏️");
+      } else {
+        showToast(previewUnlockAll ? "Modo prueba de apertura activo 🎁" : "Vista previa con candados por fecha 🔒");
       }
       renderCalendar();
     }
@@ -519,25 +550,25 @@
         saveDraftData();
         renderCalendar();
         showToast(`Día ${currentEditingDay} guardado ✅`);
-      }
-      closeDayEditor();
-    }
-
-    function exportCleanHTML() {
-      const docClone = document.documentElement.cloneNode(true);
-      const toolbar = docClone.querySelector("#editor-toolbar");
-      if (toolbar) toolbar.remove();
-      const dayEditor = docClone.querySelector("#day-editor-modal");
-      if (dayEditor) dayEditor.remove();
-      const headerEditor = docClone.querySelector("#header-editor-modal");
-      if (headerEditor) headerEditor.remove();
-
-      let htmlString = "<!DOCTYPE html>\n" + docClone.outerHTML;
-      const serializedData = JSON.stringify(CALENDAR_DATA, null, 2);
+      const exportData = JSON.parse(JSON.stringify(CALENDAR_DATA));
+      exportData.lockFutureDays = true;
+      const serializedData = JSON.stringify(exportData, null, 2);
 
       htmlString = htmlString.replace(
         /const DEFAULT_CALENDAR_DATA = \{[\s\S]*?\n    \};/,
         `const DEFAULT_CALENDAR_DATA = ${serializedData};`
+      );
+      htmlString = htmlString.replace(
+        /let CALENDAR_DATA = HAS_EDIT_PARAM \? loadDraftData\(\) : JSON\.parse\(JSON\.stringify\(DEFAULT_CALENDAR_DATA\)\);/,
+        `let CALENDAR_DATA = JSON.parse(JSON.stringify(DEFAULT_CALENDAR_DATA));`
+      );
+      htmlString = htmlString.replace(
+        /let isEditMode = HAS_EDIT_PARAM;/,
+        `let isEditMode = false;`
+      );
+      htmlString = htmlString.replace(
+        /let previewUnlockAll = false;/,
+        `let previewUnlockAll = false;`
       );
       htmlString = htmlString.replace(
         /let CALENDAR_DATA = loadDraftData\(\);/,
