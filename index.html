@@ -4,87 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>24 Días de Nuestro Amor — Calendario de Adviento</title>
-  
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Google Fonts: Cormorant Garamond (Serif romántica) y Plus Jakarta Sans (Limpia y moderna) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Canvas Confetti para celebración al abrir puertas -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
-
-  <!-- Firebase SDKs para sincronización en tiempo real desde /admin -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    window.cloudSync = {
-      enabled: false,
-      db: null,
-      auth: null,
-      docRef: null,
-      save: async function(data) {
-        if (!this.enabled || !this.docRef) return;
-        try {
-          await setDoc(this.docRef, data);
-        } catch (err) {
-          console.error("Error guardando en la nube:", err);
-        }
-      }
-    };
-
-    async function initCloud() {
-      try {
-        if (typeof __firebase_config === "undefined") return;
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        if (!auth.currentUser) return;
-
-        // Documento público compartido para que ella vea los cambios que hagas en /admin
-        const docRef = doc(db, "artifacts", appId, "public", "data", "advent_calendar", "main");
-        window.cloudSync.db = db;
-        window.cloudSync.auth = auth;
-        window.cloudSync.docRef = docRef;
-        window.cloudSync.enabled = true;
-
-        // Escuchar cambios en tiempo real
-        onSnapshot(docRef, (snapshot) => {
-          if (snapshot.exists()) {
-            const cloudData = snapshot.data();
-            if (typeof window.applyExternalState === "function") {
-              window.applyExternalState(cloudData);
-            }
-          } else if (typeof window.getCurrentState === "function") {
-            // Inicializar en la nube si aún no existe
-            setDoc(docRef, window.getCurrentState()).catch(console.error);
-          }
-        }, (error) => {
-          console.error("Error de sincronización:", error);
-        });
-      } catch (e) {
-        console.warn("Modo sin conexión en la nube:", e);
-      }
-    }
-
-    initCloud();
-  </script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -92,754 +21,639 @@
         extend: {
           fontFamily: {
             serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           },
           colors: {
             wine: {
-              950: '#2A0811',
-              900: '#4A0E1C',
-              800: '#6B1429',
-              700: '#8C1D38',
+              950: '#1a070b',
+              900: '#2d0c13',
+              800: '#47131e',
+              700: '#691c2c',
+              600: '#8c263b',
             },
             pine: {
-              950: '#0D1F18',
-              900: '#163026',
-              800: '#214436',
-            },
-            gold: {
-              200: '#F5E6C4',
-              300: '#E8CE95',
-              400: '#D4AF37',
-              500: '#B89225',
+              900: '#0f241d',
+              800: '#18382d',
+              700: '#234f40',
             },
             cream: {
-              50: '#FDFBF7',
-              100: '#F8F3E9',
-              200: '#EFE5D3',
+              50: '#fdfbf7',
+              100: '#f8f2e6',
+              200: '#efe2cb',
+            },
+            gold: {
+              300: '#f3d88c',
+              400: '#e5be53',
+              500: '#c99e32',
+              600: '#a37b1d',
             }
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
-    /* Estilos personalizados para texturas, nieve y animación de puertas 3D */
-    body {
-      background: radial-gradient(circle at top center, #4A0E1C 0%, #2A0811 55%, #160409 100%);
-      color: #FDFBF7;
+    html, body {
+      min-height: 100%;
+      background-color: #1a070b !important;
+      background-image: radial-gradient(circle at top center, #3b1019 0%, #1a070b 58%, #110407 100%) !important;
+      color: #fdfbf7 !important;
       overflow-x: hidden;
-      min-height: 100vh;
     }
 
-    /* Textura sutil de ruido/papel cálido */
-    .bg-grain {
-      background-image: radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 0);
+    .bg-grain-overlay {
+      background-image: radial-gradient(rgba(229, 190, 83, 0.08) 1px, transparent 0);
       background-size: 28px 28px;
     }
 
-    /* Perspectiva 3D para las puertas del calendario */
     .door-perspective {
       perspective: 1100px;
     }
 
-    .door-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .door-card {
       transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
     }
 
-    /* Efecto de puerta abriéndose hacia la izquierda */
+    .door-card:hover:not(.is-locked) {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 18px 35px -10px rgba(229, 190, 83, 0.25);
+    }
+
     .door-front {
-      position: absolute;
-      inset: 0;
       backface-visibility: hidden;
       transform-origin: left center;
-      transition: transform 0.75s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease;
-      z-index: 2;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
     }
 
-    .door-card:hover:not(.is-locked) .door-front {
-      transform: rotateY(-14deg);
-      box-shadow: 12px 10px 25px rgba(0, 0, 0, 0.45);
-    }
-
-    .door-card.is-opened .door-front {
-      transform: rotateY(-105deg);
+    .door-card.is-open .door-front {
+      transform: rotateY(-108deg);
       pointer-events: none;
     }
 
-    /* Brillo dorado sutil en bordes */
     .gold-border {
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.06), 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(229, 190, 83, 0.28);
     }
 
     .gold-border-strong {
-      border: 1px solid rgba(212, 175, 55, 0.65);
-      box-shadow: 0 0 25px rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(229, 190, 83, 0.6);
     }
 
-    /* Animaciones de entrada del modal */
-    @keyframes modalFadeIn {
-      from {
-        opacity: 0;
-        transform: scale(0.92) translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
     }
 
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
     .animate-modal {
-      animation: modalFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Estilo personalizado para scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #2A0811;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #6B1429;
-      border-radius: 9999px;
-      border: 1px solid rgba(212, 175, 55, 0.3);
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #8C1D38;
+      animation: modalPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
-<body class="bg-grain font-sans antialiased selection:bg-gold-400 selection:text-wine-950">
+<body class="font-sans antialiased selection:bg-gold-400 selection:text-wine-950">
 
-  <!-- Lienzo de partículas de nieve suave -->
-  <canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
+  <div class="fixed inset-0 pointer-events-none bg-grain-overlay z-0"></div>
+  <canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
-  <!-- Botón flotante visible SOLO cuando se accede por ?admin o #admin -->
-  <div id="admin-floating-controls" class="hidden fixed top-4 right-4 z-40 items-center gap-2">
-    <button 
-      id="toggle-edit-btn"
-      onclick="toggleEditMode()"
-      title="Panel de Administración"
-      class="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-wine-950/90 hover:bg-wine-800 text-gold-200 border border-gold-400/50 backdrop-blur-md shadow-lg transition-all duration-300 text-xs sm:text-sm font-medium cursor-pointer"
-    >
-      <i data-lucide="shield-check" class="w-4 h-4 text-gold-400 group-hover:rotate-12 transition-transform"></i>
-      <span id="edit-btn-label">Panel Admin</span>
-    </button>
-  </div>
+  <!-- Notificación flotante -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
 
-  <!-- Banner superior cuando el Modo Edición está activo -->
-  <div id="edit-banner" class="hidden sticky top-0 z-30 bg-pine-900/95 border-b border-gold-400/50 backdrop-blur-md px-4 py-3 shadow-xl transition-all">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
-      <div class="flex items-center gap-2.5 text-cream-50">
-        <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <span><strong>Modo Administrador (/admin):</strong> Edita cualquier texto o día; los cambios se sincronizan al instante.</span>
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-2">
-        <!-- Interruptor de Candado de Fechas -->
-        <label class="flex items-center gap-2 bg-wine-950/70 px-3 py-1.5 rounded-full border border-gold-400/30 cursor-pointer select-none">
-          <input type="checkbox" id="date-lock-toggle" onchange="toggleDateLock(this.checked)" class="accent-gold-400 w-4 h-4 rounded cursor-pointer">
-          <span class="text-gold-200 text-xs">Bloquear días futuros (desde 1 dic)</span>
-        </label>
-
-        <button onclick="openAdminPinModal()" class="px-3 py-1.5 rounded-full bg-wine-800 hover:bg-wine-700 text-gold-200 border border-gold-400/30 transition flex items-center gap-1.5 cursor-pointer">
-          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-          <span>Cambiar PIN</span>
+  <!-- Barra de Personalización -->
+  <div id="editor-toolbar" class="sticky top-0 z-40 bg-wine-950/95 backdrop-blur-md border-b border-gold-400/35 px-4 py-3 shadow-lg">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-edit" type="button" onclick="toggleEditMode()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-600 text-white font-semibold text-xs sm:text-sm hover:bg-rose-500 transition shadow cursor-pointer">
+          <i data-lucide="pen-line" class="w-4 h-4"></i>
+          <span id="edit-btn-label">Editando (Haz clic en cualquier día)</span>
         </button>
-
-        <button onclick="openShareModal()" class="px-3 py-1.5 rounded-full bg-gold-400 hover:bg-gold-300 text-wine-950 font-semibold transition flex items-center gap-1.5 cursor-pointer">
-          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-          <span>Compartir / Respaldo</span>
-        </button>
-
-        <button onclick="resetAllProgress()" class="px-3 py-1.5 rounded-full bg-wine-800/80 hover:bg-wine-700 text-cream-100 border border-gold-400/20 transition flex items-center gap-1 cursor-pointer" title="Cerrar todas las puertas">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span>Cerrar puertas</span>
+        <button type="button" onclick="openHeaderEditor()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-wine-800 hover:bg-wine-700 text-cream-50 border border-gold-400/35 text-xs sm:text-sm transition cursor-pointer">
+          <i data-lucide="type" class="w-3.5 h-3.5 text-gold-300"></i>
+          <span>Nombres y Portada</span>
         </button>
       </div>
+
+      <button type="button" onclick="exportCleanHTML()" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-400 hover:bg-gold-300 text-wine-950 font-bold text-xs sm:text-sm transition shadow cursor-pointer">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Descargar index.html listo</span>
+      </button>
     </div>
   </div>
 
-  <!-- Contenedor Principal -->
-  <main class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20">
-    
-    <!-- Cabecera Romántica (Hero) -->
-    <header class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-      <!-- Etiqueta decorativa superior -->
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-wine-900/70 border border-gold-400/30 text-gold-300 text-xs sm:text-sm tracking-widest uppercase mb-5 backdrop-blur-sm">
-        <i data-lucide="heart" class="w-3.5 h-3.5 fill-gold-400 text-gold-400"></i>
-        <span>Para <span id="hero-recipient" class="font-semibold text-cream-50">Mi Amor</span></span>
-        <i data-lucide="heart" class="w-3.5 h-3.5 fill-gold-400 text-gold-400"></i>
+  <!-- Contenido Principal -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+    <header class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-wine-800/70 gold-border text-gold-300 text-xs sm:text-sm font-medium tracking-wider uppercase mb-5 animate-float">
+        <i data-lucide="sparkles" class="w-4 h-4 text-gold-400"></i>
+        <span>Especial de Diciembre • Para <span id="header-recipient">Mi Amor</span></span>
       </div>
 
-      <!-- Título Principal -->
-      <h1 id="hero-title" class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold text-cream-50 tracking-tight leading-tight drop-shadow-sm mb-4">
+      <h1 id="header-title" class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-cream-50 leading-[1.08] mb-4 drop-shadow">
         24 Días de Nuestro Amor
       </h1>
 
-      <!-- Subtítulo / Dedicatoria -->
-      <p id="hero-subtitle" class="text-cream-200/90 text-base sm:text-lg lg:text-xl font-light leading-relaxed max-w-2xl mx-auto mb-8">
+      <p id="header-subtitle" class="text-cream-200/85 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-8">
         Cada día hasta Navidad guarda un pequeño pedacito de lo que siento por ti, un recuerdo o una promesa para seguir construyendo nuestra historia juntos.
       </p>
 
-      <!-- Botón rápido para editar cabecera en Modo Edición -->
-      <div id="edit-header-trigger" class="hidden mb-6">
-        <button onclick="openHeaderEditModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-400/20 hover:bg-gold-400/30 text-gold-200 border border-gold-400/50 text-sm transition cursor-pointer">
-          <i data-lucide="pencil" class="w-4 h-4"></i>
-          <span>Editar nombre, título y dedicatoria</span>
-        </button>
-      </div>
-
-      <!-- Cuenta Regresiva / Indicador Navideño -->
-      <div class="inline-block w-full sm:w-auto bg-wine-950/75 backdrop-blur-md rounded-2xl p-4 sm:px-8 sm:py-5 gold-border">
-        <div id="countdown-label" class="text-xs uppercase tracking-widest text-gold-300 mb-3 font-medium">
-          Cuenta regresiva para Navidad
-        </div>
-        <div id="countdown-container" class="grid grid-cols-4 gap-3 sm:gap-6 text-center">
-          <div class="bg-wine-900/60 rounded-xl px-3 py-2 border border-gold-400/20">
-            <div id="cd-days" class="font-serif text-2xl sm:text-3xl font-bold text-gold-300">00</div>
-            <div class="text-[11px] uppercase tracking-wider text-cream-200/70">Días</div>
-          </div>
-          <div class="bg-wine-900/60 rounded-xl px-3 py-2 border border-gold-400/20">
-            <div id="cd-hours" class="font-serif text-2xl sm:text-3xl font-bold text-gold-300">00</div>
-            <div class="text-[11px] uppercase tracking-wider text-cream-200/70">Horas</div>
-          </div>
-          <div class="bg-wine-900/60 rounded-xl px-3 py-2 border border-gold-400/20">
-            <div id="cd-mins" class="font-serif text-2xl sm:text-3xl font-bold text-gold-300">00</div>
-            <div class="text-[11px] uppercase tracking-wider text-cream-200/70">Min</div>
-          </div>
-          <div class="bg-wine-900/60 rounded-xl px-3 py-2 border border-gold-400/20">
-            <div id="cd-secs" class="font-serif text-2xl sm:text-3xl font-bold text-gold-300">00</div>
-            <div class="text-[11px] uppercase tracking-wider text-cream-200/70">Seg</div>
-          </div>
-        </div>
-        <!-- Barra de progreso de puertas abiertas -->
-        <div class="mt-4 pt-3 border-t border-gold-400/15 flex items-center justify-between gap-4 text-xs text-cream-200/80">
-          <span>Sorpresas descubiertas:</span>
-          <div class="flex items-center gap-2">
-            <div class="w-28 sm:w-36 h-2 bg-wine-900 rounded-full overflow-hidden border border-gold-400/20">
-              <div id="progress-bar" class="h-full bg-gradient-to-r from-gold-500 to-gold-300 transition-all duration-500" style="width: 0%"></div>
+      <!-- Cuenta regresiva + Progreso -->
+      <div class="inline-flex flex-col sm:flex-row items-center gap-4 sm:gap-8 bg-wine-900/75 backdrop-blur-md gold-border rounded-3xl px-6 py-4 shadow-2xl">
+        <div>
+          <p id="countdown-label" class="text-[11px] uppercase tracking-widest text-gold-300/80 mb-1">Falta para abrir tu primera sorpresa el 1 de diciembre</p>
+          <div class="flex items-center justify-center gap-3 text-cream-50">
+            <div class="bg-wine-950/80 rounded-2xl px-3 py-1.5 min-w-[56px] border border-gold-400/20">
+              <span id="cd-days" class="font-serif text-2xl sm:text-3xl font-bold text-gold-300 block leading-none">00</span>
+              <span class="text-[10px] text-cream-200/60 uppercase">Días</span>
             </div>
-            <span id="progress-text" class="font-semibold text-gold-300">0/24</span>
+            <div class="bg-wine-950/80 rounded-2xl px-3 py-1.5 min-w-[56px] border border-gold-400/20">
+              <span id="cd-hours" class="font-serif text-2xl sm:text-3xl font-bold text-cream-50 block leading-none">00</span>
+              <span class="text-[10px] text-cream-200/60 uppercase">Horas</span>
+            </div>
+            <div class="bg-wine-950/80 rounded-2xl px-3 py-1.5 min-w-[56px] border border-gold-400/20">
+              <span id="cd-mins" class="font-serif text-2xl sm:text-3xl font-bold text-cream-50 block leading-none">00</span>
+              <span class="text-[10px] text-cream-200/60 uppercase">Min</span>
+            </div>
+            <div class="bg-wine-950/80 rounded-2xl px-3 py-1.5 min-w-[56px] border border-gold-400/20">
+              <span id="cd-secs" class="font-serif text-2xl sm:text-3xl font-bold text-cream-50 block leading-none">00</span>
+              <span class="text-[10px] text-cream-200/60 uppercase">Seg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden sm:block h-12 w-px bg-gold-400/20"></div>
+
+        <div class="flex flex-col items-center sm:items-start">
+          <p class="text-[11px] uppercase tracking-widest text-gold-300/80 mb-1">Sorpresas descubiertas</p>
+          <div class="flex items-center gap-3">
+            <div class="w-32 h-2.5 bg-wine-950 rounded-full overflow-hidden border border-gold-400/20">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-gold-500 to-gold-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="progress-text" class="text-sm font-semibold text-gold-300">0/24</span>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Cuadrícula del Calendario de Adviento (Días 1 al 24) -->
-    <section aria-label="Puertas del Calendario de Adviento">
-      <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
-        <!-- Las 24 tarjetas se generan dinámicamente con JS -->
-      </div>
+    <!-- Cuadrícula de los 24 Días -->
+    <section aria-label="Puertas del calendario de adviento">
+      <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
     </section>
 
-    <!-- Pie de página romántico -->
-    <footer class="mt-16 text-center text-cream-200/70 text-sm">
-      <div class="inline-flex items-center gap-2 mb-2 text-gold-300/80">
-        <span class="h-px w-8 bg-gold-400/40"></span>
-        <i data-lucide="sparkles" class="w-4 h-4"></i>
-        <span class="h-px w-8 bg-gold-400/40"></span>
-      </div>
+    <footer class="mt-16 text-center border-t border-gold-400/15 pt-8">
       <p class="font-serif italic text-lg text-cream-100">
         Hecho con todo mi corazón por <span id="footer-sender" class="text-gold-300 font-semibold">Quien más te ama</span>
       </p>
     </footer>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 1: SORPRESA DEL DÍA (Para tu novia)                             -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 1: CARTA / SORPRESA DEL DÍA (Vista previa de novia) -->
   <div id="surprise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="animate-modal relative w-full max-w-lg rounded-3xl bg-cream-50 text-wine-950 shadow-2xl overflow-hidden border-2 border-gold-400">
-      
-      <!-- Encabezado festivo del modal -->
-      <div class="relative bg-gradient-to-br from-wine-900 via-wine-950 to-pine-950 px-6 py-7 text-center text-cream-50 border-b border-gold-400/40">
-        <button onclick="closeSurpriseModal()" aria-label="Cerrar ventana" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-cream-100 transition cursor-pointer">
+    <div class="relative w-full max-w-lg bg-cream-50 text-wine-950 rounded-3xl shadow-2xl overflow-hidden border-2 border-gold-400 animate-modal">
+      <div class="bg-gradient-to-r from-wine-900 via-wine-800 to-wine-900 px-6 py-5 text-cream-50 flex items-center justify-between border-b border-gold-400/40">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gold-400/15 border border-gold-400/40 flex items-center justify-center text-gold-300 font-serif text-xl font-bold" id="modal-day-badge">1</div>
+          <div>
+            <span id="modal-tag" class="text-[11px] uppercase tracking-widest text-gold-300 font-semibold block">Carta de Amor</span>
+            <h2 id="modal-title" class="font-serif text-2xl font-bold leading-tight text-cream-50">Título del día</h2>
+          </div>
+        </div>
+        <button type="button" onclick="closeSurpriseModal()" class="p-2 rounded-full hover:bg-white/10 text-cream-200 transition cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
-
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gold-400/15 border border-gold-400/50 text-gold-300 mb-3 shadow-inner">
-          <i id="modal-day-icon" data-lucide="gift" class="w-7 h-7"></i>
-        </div>
-
-        <div class="text-xs uppercase tracking-[0.2em] text-gold-300 font-semibold mb-1">
-          Día <span id="modal-day-number">1</span> de Diciembre
-        </div>
-        <h2 id="modal-day-title" class="font-serif text-3xl sm:text-4xl font-bold text-cream-50 leading-tight">
-          Título de la Sorpresa
-        </h2>
       </div>
 
-      <!-- Cuerpo del mensaje / vale -->
-      <div class="p-6 sm:p-8 text-center">
-        <!-- Etiqueta de categoría -->
-        <span id="modal-day-category" class="inline-block px-3.5 py-1 rounded-full bg-wine-900/10 text-wine-900 text-xs font-semibold uppercase tracking-wider mb-5">
-          Vale Romántico
-        </span>
-
-        <!-- Mensaje principal -->
-        <p id="modal-day-message" class="text-wine-950/90 text-base sm:text-lg leading-relaxed whitespace-pre-line mb-6 font-normal">
-          Aquí va el mensaje romántico para este día.
-        </p>
-
-        <!-- Cuadro estilo cupón/detalle extra si existe -->
-        <div id="modal-voucher-box" class="bg-cream-100 border-2 border-dashed border-gold-500/60 rounded-2xl p-4 mb-6">
-          <div class="text-xs uppercase tracking-widest text-wine-800/70 font-semibold mb-1">Detalle Especial</div>
-          <div id="modal-day-voucher" class="font-serif text-xl font-bold text-wine-900">
-            Válido por un abrazo infinito
+      <div class="p-6 sm:p-8 relative">
+        <div class="flex justify-center mb-5">
+          <div id="modal-icon-wrapper" class="w-16 h-16 rounded-full bg-wine-900/10 text-wine-800 flex items-center justify-center border border-wine-800/15">
+            <i data-lucide="heart" class="w-8 h-8"></i>
           </div>
         </div>
 
-        <!-- Firma -->
-        <div class="text-right font-serif italic text-lg text-wine-800 mb-6">
-          Con amor, <span id="modal-sender" class="font-semibold">Tu novio</span> ❤️
+        <p id="modal-message" class="font-serif text-xl sm:text-2xl leading-relaxed text-center text-wine-900 whitespace-pre-line mb-6"></p>
+
+        <div class="bg-cream-100 rounded-2xl p-4 border border-wine-900/10 text-center">
+          <p class="text-xs uppercase tracking-widest text-wine-700/70 mb-1">Con amor,</p>
+          <p id="modal-signature" class="font-serif italic text-xl font-semibold text-wine-900">Tu novio</p>
         </div>
 
-        <!-- Botones de acción -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button onclick="triggerCelebration()" class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-wine-900 hover:bg-wine-800 text-cream-50 font-medium text-sm transition flex items-center justify-center gap-2 shadow-md cursor-pointer">
-            <i data-lucide="heart" class="w-4 h-4 fill-gold-400 text-gold-400"></i>
-            <span>¡Me encanta!</span>
-          </button>
-
-          <button id="modal-quick-edit-btn" onclick="switchToEditCurrentDay()" class="hidden w-full sm:w-auto px-5 py-2.5 rounded-full bg-cream-200 hover:bg-gold-200 text-wine-950 font-medium text-sm transition items-center justify-center gap-2 cursor-pointer">
-            <i data-lucide="pencil" class="w-4 h-4"></i>
-            <span>Editar este día</span>
+        <div class="mt-6 flex items-center justify-center">
+          <button type="button" onclick="closeSurpriseModal()" class="w-full py-3 px-6 rounded-2xl bg-wine-800 hover:bg-wine-900 text-cream-50 font-medium transition shadow-md cursor-pointer">
+            Guardar en mi corazón ❤️
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL DE ACCESO /ADMIN (PIN DE SEGURIDAD)                             -->
-  <!-- ===================================================================== -->
-  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-    <div class="animate-modal w-full max-w-sm rounded-3xl bg-wine-950 text-cream-50 border border-gold-400/60 shadow-2xl overflow-hidden p-6 text-center">
-      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gold-400/15 border border-gold-400/40 text-gold-300 mb-4">
-        <i data-lucide="lock-keyhole" class="w-7 h-7"></i>
-      </div>
-      <h3 class="font-serif text-2xl font-bold text-gold-200 mb-1">Acceso Administrador</h3>
-      <p class="text-xs text-cream-200/80 mb-5">Ingresa tu PIN para editar el calendario en vivo (PIN inicial: <strong>2412</strong>)</p>
-      
-      <form onsubmit="verifyAdminPin(event)" class="space-y-4">
-        <input type="password" id="admin-pin-input" maxlength="8" inputmode="numeric" required placeholder="••••" class="w-full text-center tracking-[0.5em] text-xl font-bold rounded-xl bg-wine-900 border border-gold-400/40 px-4 py-3 text-gold-200 focus:outline-none focus:border-gold-400" />
-        <p id="admin-pin-error" class="hidden text-xs text-rose-300">PIN incorrecto. Intenta de nuevo.</p>
-        <div class="flex items-center justify-center gap-2 pt-2">
-          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-full text-xs text-cream-200 hover:bg-white/10 cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-6 py-2.5 rounded-full bg-gold-400 hover:bg-gold-300 text-wine-950 font-semibold text-xs shadow-lg cursor-pointer">Entrar a /admin</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL PARA CAMBIAR EL PIN DE ADMIN -->
-  <div id="change-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="animate-modal w-full max-w-sm rounded-3xl bg-wine-950 text-cream-50 border border-gold-400/50 shadow-2xl p-6 text-center">
-      <h3 class="font-serif text-2xl font-bold text-gold-200 mb-2">Cambiar PIN de Admin</h3>
-      <p class="text-xs text-cream-200/80 mb-4">Define un nuevo código numérico de 4 a 8 dígitos.</p>
-      <form onsubmit="saveNewAdminPin(event)" class="space-y-4">
-        <input type="text" id="new-admin-pin-input" minlength="4" maxlength="8" pattern="[0-9]+" required placeholder="Nuevo PIN (ej. 1234)" class="w-full text-center tracking-widest text-lg font-bold rounded-xl bg-wine-900 border border-gold-400/40 px-4 py-2.5 text-gold-200 focus:outline-none focus:border-gold-400" />
-        <div class="flex items-center justify-center gap-2">
-          <button type="button" onclick="closeAdminPinModal()" class="px-4 py-2 rounded-full text-xs text-cream-200 hover:bg-white/10 cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-6 py-2 rounded-full bg-gold-400 hover:bg-gold-300 text-wine-950 font-semibold text-xs cursor-pointer">Guardar PIN</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 2: EDITAR UN DÍA ESPECÍFICO                                     -->
-  <!-- ===================================================================== -->
-  <div id="edit-day-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="animate-modal w-full max-w-lg rounded-3xl bg-wine-950 text-cream-50 border border-gold-400/50 shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-wine-900/80 border-b border-gold-400/30 flex items-center justify-between">
-        <h3 class="font-serif text-2xl font-bold text-gold-200">
-          Editar Día <span id="edit-modal-day-num">1</span>
-        </h3>
-        <button onclick="closeEditDayModal()" class="p-1.5 rounded-full hover:bg-white/10 text-cream-200 cursor-pointer">
+  <!-- MODAL 2: EDITOR DE DÍA -->
+  <div id="day-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-wine-950 text-cream-50 rounded-3xl border border-gold-400/50 shadow-2xl overflow-hidden animate-modal">
+      <div class="px-6 py-4 bg-wine-900 border-b border-gold-400/25 flex items-center justify-between">
+        <h3 class="font-serif text-2xl font-bold text-gold-300">Editar Día <span id="edit-day-num">1</span></h3>
+        <button type="button" onclick="closeDayEditor()" class="p-1.5 rounded-full hover:bg-white/10 text-cream-200 cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
-      <form onsubmit="saveDayEdit(event)" class="p-6 space-y-4">
-        <input type="hidden" id="edit-day-index" />
-
+      <div class="p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Tipo de Sorpresa</label>
-            <select id="edit-day-category" class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400">
-              <option value="Vale por Cita">Vale por Cita</option>
-              <option value="Carta de Amor">Carta de Amor</option>
-              <option value="Cupón Especial">Cupón Especial</option>
-              <option value="Recuerdo Nuestro">Recuerdo Nuestro</option>
-              <option value="Canción Dedicada">Canción Dedicada</option>
-              <option value="Promesa">Promesa</option>
-              <option value="Regalo Sorpresa">Regalo Sorpresa</option>
-            </select>
+            <label class="block text-xs uppercase tracking-wider text-gold-300/80 mb-1">Etiqueta superior</label>
+            <input id="input-day-tag" type="text" class="w-full px-3.5 py-2 rounded-xl bg-wine-900/80 border border-gold-400/30 text-cream-50 text-sm focus:outline-none focus:border-gold-400" placeholder="Ej. Vale Romántico" />
           </div>
-
           <div>
-            <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Ícono de la Puerta</label>
-            <select id="edit-day-icon" class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400">
+            <label class="block text-xs uppercase tracking-wider text-gold-300/80 mb-1">Ícono</label>
+            <select id="input-day-icon" class="w-full px-3.5 py-2 rounded-xl bg-wine-900/80 border border-gold-400/30 text-cream-50 text-sm focus:outline-none focus:border-gold-400">
               <option value="heart">Corazón</option>
-              <option value="gift">Regalo</option>
               <option value="sparkles">Destellos</option>
-              <option value="star">Estrella</option>
-              <option value="music">Música / Canción</option>
+              <option value="gift">Regalo</option>
               <option value="coffee">Café / Desayuno</option>
-              <option value="utensils">Cena Romántica</option>
-              <option value="film">Noche de Pelis</option>
-              <option value="ticket">Cupón / Entrada</option>
-              <option value="moon">Noche Estrellada</option>
-              <option value="camera">Foto / Recuerdo</option>
-              <option value="crown">Reina / Especial</option>
+              <option value="utensils">Cena</option>
+              <option value="film">Película</option>
+              <option value="music">Música</option>
+              <option value="star">Estrella</option>
+              <option value="camera">Fotos</option>
+              <option value="flame">Pasión / Mimos</option>
+              <option value="wine">Brindis</option>
+              <option value="mail">Carta</option>
+              <option value="sun">Sol / Alegría</option>
+              <option value="moon">Estrellas / Noche</option>
+              <option value="cookie">Postre / Dulce</option>
+              <option value="compass">Aventura</option>
             </select>
           </div>
         </div>
-
         <div>
-          <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Título de la Sorpresa</label>
-          <input type="text" id="edit-day-title" required class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400" placeholder="Ej: Noche de cine y manta" />
+          <label class="block text-xs uppercase tracking-wider text-gold-300/80 mb-1">Título de la sorpresa</label>
+          <input id="input-day-title" type="text" class="w-full px-3.5 py-2 rounded-xl bg-wine-900/80 border border-gold-400/30 text-cream-50 text-sm focus:outline-none focus:border-gold-400" />
         </div>
-
         <div>
-          <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Mensaje Romántico / Carta</label>
-          <textarea id="edit-day-message" rows="4" required class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400" placeholder="Escribe lo que quieras decirle este día..."></textarea>
+          <label class="block text-xs uppercase tracking-wider text-gold-300/80 mb-1">Mensaje o carta romántica</label>
+          <textarea id="input-day-message" rows="4" class="w-full px-3.5 py-2 rounded-xl bg-wine-900/80 border border-gold-400/30 text-cream-50 text-sm focus:outline-none focus:border-gold-400"></textarea>
         </div>
-
-        <div>
-          <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Texto del Cupón / Destacado (Opcional)</label>
-          <input type="text" id="edit-day-voucher" class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400" placeholder="Ej: Válido por un masaje de 30 minutos" />
-        </div>
-
-        <div class="pt-3 flex items-center justify-end gap-3 border-t border-gold-400/20">
-          <button type="button" onclick="closeEditDayModal()" class="px-4 py-2 rounded-full text-sm text-cream-200 hover:bg-white/10 transition cursor-pointer">
-            Cancelar
+        <div class="pt-2 flex justify-between items-center gap-3">
+          <button type="button" onclick="previewCurrentEditingDay()" class="px-3.5 py-2 rounded-xl bg-pine-800 text-cream-100 text-xs sm:text-sm hover:bg-pine-700 border border-gold-400/30 cursor-pointer">
+            Vista previa carta
           </button>
-          <button type="submit" class="px-6 py-2 rounded-full bg-gold-400 hover:bg-gold-300 text-wine-950 font-semibold text-sm transition shadow-lg cursor-pointer">
-            Guardar Cambios
-          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeDayEditor()" class="px-4 py-2 rounded-xl bg-wine-900 text-cream-200 text-sm hover:bg-wine-800 cursor-pointer">Cancelar</button>
+            <button type="button" onclick="saveDayEdit()" class="px-5 py-2 rounded-xl bg-gold-400 text-wine-950 font-semibold text-sm hover:bg-gold-300 cursor-pointer">Guardar Día</button>
+          </div>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: EDITAR CABECERA Y NOMBRES                                    -->
-  <!-- ===================================================================== -->
-  <div id="edit-header-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="animate-modal w-full max-w-lg rounded-3xl bg-wine-950 text-cream-50 border border-gold-400/50 shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-wine-900/80 border-b border-gold-400/30 flex items-center justify-between">
-        <h3 class="font-serif text-2xl font-bold text-gold-200">Personalizar Dedicatoria</h3>
-        <button onclick="closeHeaderEditModal()" class="p-1.5 rounded-full hover:bg-white/10 text-cream-200 cursor-pointer">
+  <!-- MODAL 3: EDITOR DE PORTADA Y NOMBRES -->
+  <div id="header-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-wine-950 text-cream-50 rounded-3xl border border-gold-400/50 shadow-2xl overflow-hidden animate-modal">
+      <div class="px-6 py-4 bg-wine-900 border-b border-gold-400/25 flex items-center justify-between">
+        <h3 class="font-serif text-2xl font-bold text-gold-300">Personalizar Portada</h3>
+        <button type="button" onclick="closeHeaderEditor()" class="p-1.5 rounded-full hover:bg-white/10 text-cream-200 cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
-      <form onsubmit="saveHeaderEdit(event)" class="p-6 space-y-4">
+      <div class="p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Nombre de tu Novia</label>
-            <input type="text" id="input-recipient" required class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400" placeholder="Ej: Sofía, Mi Vida..." />
+            <label class="block text-xs uppercase tracking-wider text-gold-300/80 mb-1">Nombre de tu novia</label>
+            <input id="input-recipient" type="text" class="w-full px-3.5 py-2 rounded-xl bg-wine-900/80 border border-gold-400/30 text-cream-50 text-sm focus:outline-none focus:border-gold-400" />
           </div>
           <div>
-            <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Tu Nombre / Firma</label>
-            <input type="text" id="input-sender" required class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400" placeholder="Ej: Carlos, Tu novio..." />
+            <label class="block text-xs uppercase tracking-wider text-gold-300/80 mb-1">Tu firma (De parte de)</label>
+            <input id="input-sender" type="text" class="w-full px-3.5 py-2 rounded-xl bg-wine-900/80 border border-gold-400/30 text-cream-50 text-sm focus:outline-none focus:border-gold-400" />
           </div>
         </div>
-
         <div>
-          <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Título Principal</label>
-          <input type="text" id="input-title" required class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400" />
+          <label class="block text-xs uppercase tracking-wider text-gold-300/80 mb-1">Título Principal</label>
+          <input id="input-title" type="text" class="w-full px-3.5 py-2 rounded-xl bg-wine-900/80 border border-gold-400/30 text-cream-50 text-sm focus:outline-none focus:border-gold-400" />
         </div>
-
         <div>
-          <label class="block text-xs uppercase tracking-wider text-gold-300 mb-1.5">Mensaje de Bienvenida</label>
-          <textarea id="input-subtitle" rows="3" required class="w-full rounded-xl bg-wine-900/80 border border-gold-400/30 px-3.5 py-2.5 text-sm text-cream-50 focus:outline-none focus:border-gold-400"></textarea>
+          <label class="block text-xs uppercase tracking-wider text-gold-300/80 mb-1">Dedicatoria inicial</label>
+          <textarea id="input-subtitle" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-wine-900/80 border border-gold-400/30 text-cream-50 text-sm focus:outline-none focus:border-gold-400"></textarea>
         </div>
-
-        <div class="pt-3 flex items-center justify-end gap-3 border-t border-gold-400/20">
-          <button type="button" onclick="closeHeaderEditModal()" class="px-4 py-2 rounded-full text-sm text-cream-200 hover:bg-white/10 transition cursor-pointer">
-            Cancelar
-          </button>
-          <button type="submit" class="px-6 py-2 rounded-full bg-gold-400 hover:bg-gold-300 text-wine-950 font-semibold text-sm transition shadow-lg cursor-pointer">
-            Aplicar Cambios
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: COMPARTIR ENLACE PERSONALIZADO O RESTAURAR FÁBRICA            -->
-  <!-- ===================================================================== -->
-  <div id="share-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="animate-modal w-full max-w-lg rounded-3xl bg-wine-950 text-cream-50 border border-gold-400/50 shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-wine-900/80 border-b border-gold-400/30 flex items-center justify-between">
-        <h3 class="font-serif text-2xl font-bold text-gold-200">Guardar y Compartir</h3>
-        <button onclick="closeShareModal()" class="p-1.5 rounded-full hover:bg-white/10 text-cream-200 cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="p-6 space-y-5 text-sm text-cream-200">
-        <p>
-          Tus cambios se guardan automáticamente en este navegador. Si deseas enviárselo a tu novia para que lo abra en su teléfono con todas tus dedicatorias incluidas, copia este enlace mágico:
-        </p>
-
-        <div class="flex items-center gap-2">
-          <input type="text" id="share-url-input" readonly class="w-full rounded-xl bg-wine-900 border border-gold-400/30 px-3 py-2.5 text-xs text-gold-200 select-all focus:outline-none" />
-          <button onclick="copyShareUrl()" class="shrink-0 px-4 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-wine-950 font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            <span>Copiar</span>
-          </button>
-        </div>
-
-        <div id="copy-feedback" class="hidden text-xs text-emerald-300 flex items-center gap-1.5">
-          <i data-lucide="check-circle" class="w-4 h-4"></i>
-          <span>¡Enlace copiado al portapapeles!</span>
-        </div>
-
-        <div class="pt-4 border-t border-gold-400/20 flex flex-wrap items-center justify-between gap-3">
-          <button onclick="resetToDefaultTemplate()" class="text-xs text-rose-300 hover:text-rose-200 underline cursor-pointer">
-            Restaurar textos originales de fábrica
-          </button>
-          <button onclick="closeShareModal()" class="px-5 py-2 rounded-full bg-wine-800 hover:bg-wine-700 text-cream-50 text-xs font-medium cursor-pointer">
-            Listo
-          </button>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeHeaderEditor()" class="px-4 py-2 rounded-xl bg-wine-900 text-cream-200 text-sm hover:bg-wine-800 cursor-pointer">Cancelar</button>
+          <button type="button" onclick="saveHeaderEdit()" class="px-5 py-2 rounded-xl bg-gold-400 text-wine-950 font-semibold text-sm hover:bg-gold-300 cursor-pointer">Guardar Portada</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast de notificación discreto -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-6 py-4 rounded-2xl bg-wine-950/95 text-cream-50 border-2 border-gold-400/80 shadow-2xl text-sm sm:text-base max-w-md w-[90%] text-center justify-center backdrop-blur-md">
-    <i data-lucide="lock" class="w-5 h-5 text-gold-400 shrink-0"></i>
-    <span id="toast-message" class="font-medium leading-snug">Mensaje</span>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- LÓGICA DE LA APLICACIÓN                                               -->
-  <!-- ===================================================================== -->
+  <!-- LÓGICA DE DATOS, EDICIÓN Y EXPORTACIÓN -->
   <script>
-    // 1. PLANTILLA PRE-CARGADA CON 24 SORPRESAS ROMÁNTICAS EN ESPAÑOL
-    const DEFAULT_DATA = {
+    const DEFAULT_CALENDAR_DATA = {
       recipient: "Mi Amor",
       sender: "Quien más te ama",
       title: "24 Días de Nuestro Amor",
       subtitle: "Cada día hasta Navidad guarda un pequeño pedacito de lo que siento por ti, un recuerdo o una promesa para seguir construyendo nuestra historia juntos.",
       lockFutureDays: true,
-      adminPin: "2412",
-      openedDays: [],
       days: [
-        { day: 1, category: "Carta de Amor", icon: "heart", title: "El inicio de nuestra cuenta regresiva", message: "Hoy empieza diciembre y quería que supieras que mi regalo favorito de este año (y de todos los que vienen) eres tú. Gracias por llenar mis días de luz y sonrisas.", voucher: "Válido por un abrazo largo de 5 minutos hoy mismo" },
-        { day: 2, category: "Vale por Cita", icon: "coffee", title: "Desayuno o café especial", message: "Porque mereces empezar el día consentida. Yo me encargo de prepararte o invitarte tu bebida favorita y algo delicioso para acompañar.", voucher: "Vale por un café/desayuno a domicilio o en tu lugar favorito" },
-        { day: 3, category: "Canción Dedicada", icon: "music", title: "Nuestra melodía", message: "Cada vez que escucho una canción bonita pienso en ti. Hoy quiero que bailemos lento en la sala, sin prisa, como si el mundo se detuviera.", voucher: "Válido por un baile lento juntos esta noche" },
-        { day: 4, category: "Cupón Especial", icon: "sparkles", title: "Masaje relajante", message: "Has trabajado y dado tanto de ti estos días. Hoy toca cuidarte y consentirte de pies a cabeza sin que tengas que mover un dedo.", voucher: "Vale por 30 minutos de masaje relajante con música suave" },
-        { day: 5, category: "Recuerdo Nuestro", icon: "camera", title: "Nuestro momento favorito", message: "Estaba recordando lo feliz que me haces cada vez que nos reímos hasta que nos duele la panza. Quiero seguir coleccionando miles de fotos y momentos así contigo.", voucher: "Hoy nos tomamos una foto nueva para guardar este diciembre" },
-        { day: 6, category: "Vale por Cita", icon: "film", title: "Noche de pelis y manta", message: "Tú eliges la película (sí, incluso si ya la vimos tres veces), yo pongo las palomitas, los dulces y todos los abrazos.", voucher: "Vale por maratón de películas + snacks favoritos" },
-        { day: 7, category: "Promesa", icon: "star", title: "Mi promesa para ti", message: "Prometo escucharte siempre, celebrar cada uno de tus logros como propios y ser tu lugar seguro en los días grises.", voucher: "Válido por toda la vida a tu lado" },
-        { day: 8, category: "Cupón Especial", icon: "utensils", title: "Antojo cumplido", message: "Hoy no se cocina ni se discute qué comer: tú pides exactamente lo que se te antoje y yo lo hago realidad.", voucher: "Vale por tu comida o postre favorito sin excusas" },
-        { day: 9, category: "Carta de Amor", icon: "heart", title: "Lo que más admiro de ti", message: "Admiro tu nobleza, tu fuerza y la manera tan bonita en que miras la vida. Eres inspiración pura para mí.", voucher: "Hoy te diré 5 cosas que amo de ti al oído" },
-        { day: 10, category: "Vale por Cita", icon: "moon", title: "Paseo nocturno navideño", message: "Salgamos a caminar juntos para ver las luces de Navidad, tomados de la mano y conversando de nuestros sueños.", voucher: "Vale por un paseo bajo las luces de diciembre" },
-        { day: 11, category: "Cupón Especial", icon: "ticket", title: "Comodín 'Tú Mandas'", message: "Hoy tienes el control absoluto de nuestros planes. Lo que tú digas se hace con una sonrisa.", voucher: "Comodín válido por 24 horas de decisiones tuyas" },
-        { day: 12, category: "Regalo Sorpresa", icon: "gift", title: "Un pequeño detalle", message: "A veces los detalles más simples son los que dicen 'estuve pensando en ti'. Prepárate porque hoy tengo una sorpresa para ti.", voucher: "Reclama tu detallito sorpresa cuando nos veamos" },
-        { day: 13, category: "Carta de Amor", icon: "sparkles", title: "Mitad de camino", message: "Ya vamos por la mitad de este calendario, pero siento que contigo cada día es apenas el comienzo de algo maravilloso.", voucher: "Válido por 100 besos repartidos durante el día" },
-        { day: 14, category: "Vale por Cita", icon: "utensils", title: "Cena romántica a la luz de las velas", message: "Una noche especial solo para nosotros dos, arreglados, brindando por todo lo bonito que hemos vivido este año.", voucher: "Vale por una cena romántica inolvidable" },
-        { day: 15, category: "Recuerdo Nuestro", icon: "heart", title: "El día que supe que eras tú", message: "Nunca voy a olvidar esa sensación de paz y emoción que sentí al darme cuenta de lo mucho que te quería.", voucher: "Hoy brindamos por el día en que nos conocimos" },
-        { day: 16, category: "Cupón Especial", icon: "coffee", title: "Tarde dulce", message: "Chocolate caliente, galletas navideñas o helado: hoy nos damos un gusto dulce juntos.", voucher: "Vale por una tarde de postres y charla" },
-        { day: 17, category: "Promesa", icon: "crown", title: "Mi reina", message: "Nunca olvides lo valiosa, hermosa e increíble que eres. Siempre voy a recordártelo.", voucher: "Válido por un día entero de mimos y elogios" },
-        { day: 18, category: "Vale por Cita", icon: "music", title: "Nuestra playlist", message: "Vamos a escuchar nuestras canciones favoritas en el coche o en casa cantando a todo pulmón.", voucher: "Vale por un mini concierto privado juntos" },
-        { day: 19, category: "Cupón Especial", icon: "sparkles", title: "Día libre de pendientes", message: "Hoy yo te ayudo con esa tarea o pendiente que tenías acumulado para que puedas descansar tranquila.", voucher: "Vale por una ayuda extra en lo que necesites" },
-        { day: 20, category: "Carta de Amor", icon: "star", title: "Nuestros sueños", message: "Me emociona pensar en todos los viajes, metas y Navidades que nos esperan juntos.", voucher: "Escribamos juntos 3 deseos para el próximo año" },
-        { day: 21, category: "Vale por Cita", icon: "camera", title: "Sesión de fotos divertida", message: "Pongámonos algo navideño o divertido y hagamos nuestra propia sesión de fotos llena de risas.", voucher: "Vale por fotos lindas (y chistosas) juntos" },
-        { day: 22, category: "Cupón Especial", icon: "gift", title: "Desayuno en la cama", message: "Quédate un ratito más bajo las sábanas mientras yo te llevo algo rico para empezar la mañana.", voucher: "Vale por un desayuno sin salir de la cama" },
-        { day: 23, category: "Carta de Amor", icon: "heart", title: "La víspera de Nochebuena", message: "Mañana es Nochebuena y solo quiero agradecerte por hacer de este año el mejor de todos a tu lado.", voucher: "Válido por el abrazo más fuerte antes de Navidad" },
-        { day: 24, category: "Regalo Sorpresa", icon: "gift", title: "¡Feliz Navidad, Mi Amor!", message: "Llegamos al día 24. No importa qué haya debajo del árbol, porque tenerte en mi vida es el mayor regalo que pude pedir. Te amo con toda mi alma.", voucher: "Mi corazón entero es tuyo hoy y siempre ❤️" }
+        { day: 1, tag: "Inicio de Adviento", icon: "sparkles", title: "El comienzo de nuestra magia", message: "Hoy empieza diciembre y mi mayor regalo ya eres tú. Gracias por iluminar cada uno de mis días con tu sonrisa." },
+        { day: 2, tag: "Vale Romántico", icon: "coffee", title: "Desayuno en la cama", message: "Este vale es canjeable por un desayuno preparado por mí con tus cosas favoritas, sin prisas y lleno de besos." },
+        { day: 3, tag: "Recuerdo", icon: "heart", title: "Nuestra primera vez", message: "Aún recuerdo los nervios y la emoción de cuando empezamos a hablar. No tenía idea de que te convertirías en mi persona favorita." },
+        { day: 4, tag: "Plan Juntos", icon: "film", title: "Noche de películas navideñas", message: "Manta, palomitas, luces apagadas y tú abrazada a mí viendo nuestras películas favoritas." },
+        { day: 5, tag: "Confesión", icon: "star", title: "Lo que más admiro de ti", message: "Admiro tu nobleza, tu fuerza y la manera tan bonita en la que haces sentir especiales a quienes te rodean." },
+        { day: 6, tag: "Vale Especial", icon: "music", title: "Nuestra canción", message: "Hoy quiero que escuches nuestra canción pensando en nosotros. Te debo un baile lento en la sala." },
+        { day: 7, tag: "Cita Sorpresa", icon: "utensils", title: "Cena a tu elección", message: "Tú eliges el lugar o lo que quieras comer esta semana; yo me encargo de todo lo demás." },
+        { day: 8, tag: "Motivo #8", icon: "sun", title: "Tu risa es mi hogar", message: "No importa qué tan pesado haya sido mi día, escucharte reír lo arregla absolutamente todo." },
+        { day: 9, tag: "Vale de Mimos", icon: "flame", title: "Masaje relajante", message: "Canjeable hoy mismo por 30 minutos de masaje en la espalda y muchos mimos sin interrupciones." },
+        { day: 10, tag: "Deseo", icon: "moon", title: "Mirar las estrellas", message: "Quiero seguir coleccionando noches contigo bajo el cielo, pidiendo deseos que siempre te incluyan." },
+        { day: 11, tag: "Detalle Dulce", icon: "cookie", title: "Antojo dulce", message: "Hoy tienes pase libre para pedir el postre o chocolate que más se te antoje. ¡Yo invito!" },
+        { day: 12, tag: "Mitad de Camino", icon: "compass", title: "Aventuras pendientes", message: "Ya vamos por la mitad de este calendario, pero apenas estamos empezando todos los viajes y sueños que nos faltan vivir." },
+        { day: 13, tag: "Carta Corta", icon: "mail", title: "Gracias por estar", message: "Gracias por ser mi equipo, mi refugio y mi mejor amiga en cada momento." },
+        { day: 14, tag: "Paseo", icon: "camera", title: "Tarde de fotos y luces", message: "Vamos a caminar a ver las luces navideñas y tomarnos muchas fotos para guardar este diciembre." },
+        { day: 15, tag: "Promesa", icon: "heart", title: "Siempre a tu lado", message: "En los días buenos y en los días difíciles, siempre vas a tener mi mano sosteniendo la tuya." },
+        { day: 16, tag: "Vale de Deseo", icon: "sparkles", title: "Comodín de un deseo", message: "Tienes un deseo libre para usar cuando quieras (dentro de lo posible 😉). Solo dilo y lo cumplo." },
+        { day: 17, tag: "Recuerdo", icon: "star", title: "Tus pequeños gestos", message: "Me enamoran tus detalles cotidianos, tu forma de mirarme y cómo me cuidas sin que te lo pida." },
+        { day: 18, tag: "Plan Nocturno", icon: "wine", title: "Brindis por nosotros", message: "Esta semana brindamos por todo lo que superamos este año y por lo hermoso que viene." },
+        { day: 19, tag: "Inspiración", icon: "mail", title: "Mi capítulo favorito", message: "Si mi vida fuera un libro, cada página contigo sería la parte que releería mil veces." },
+        { day: 20, tag: "Cuenta Regresiva", icon: "sparkles", title: "Faltan 4 días", message: "Ya casi es Navidad y mi único deseo en la lista de Santa tiene tu nombre." },
+        { day: 21, tag: "Vale de Tiempo", icon: "heart", title: "Día sin teléfonos", message: "Una tarde entera solo para nosotros dos, sin pantallas ni distracciones, platicando y abrazándonos." },
+        { day: 22, tag: "Confesión", icon: "heart", title: "Me haces mejor persona", message: "Desde que estás en mi vida, quiero ser la mejor versión de mí cada día para merecerte." },
+        { day: 23, tag: "Víspera", icon: "sparkles", title: "Mañana es Nochebuena", message: "Prepárate porque mañana se abre la última puerta… pero nuestro amor sigue los 365 días del año." },
+        { day: 24, tag: "Feliz Navidad", icon: "gift", title: "¡Feliz Navidad, mi amor!", message: "Llegamos al día 24. Gracias por ser mi mejor regalo esta Navidad y siempre. Te amo con toda mi alma. ❤️🎄" }
       ]
     };
 
-    const STORAGE_KEY = "romantic_advent_calendar_v1";
-    let appState = loadState();
-    let isEditMode = false;
-    let isAdminAuthorized = false;
-    let currentOpenedDayNumber = null;
+    const STORAGE_KEY_OPENED = "adviento_amor_opened_v2";
+    const STORAGE_KEY_DRAFT = "adviento_amor_draft_v2";
+    let CALENDAR_DATA = loadDraftData();
+    let openedDays = loadOpenedDays();
+    let isEditMode = true; // Inicia activo para que edites al instante
+    let currentEditingDay = null;
 
-    // Detectar si la URL contiene /admin, ?admin o #admin
-    function checkAdminRoute() {
-      const path = window.location.pathname.toLowerCase();
-      const search = window.location.search.toLowerCase();
-      const hash = window.location.hash.toLowerCase();
-      return path.endsWith("/admin") || search.includes("admin") || hash.includes("admin");
-    }
-
-    // Exponer helpers para sincronización en la nube
-    window.getCurrentState = () => appState;
-    window.applyExternalState = (cloudData) => {
-      // Conservar las puertas que ella ya abrió localmente si aplica, pero actualizar textos y configuración
-      const localOpened = appState.openedDays || [];
-      const mergedOpened = Array.from(new Set([...localOpened, ...(cloudData.openedDays || [])]));
-      appState = {
-        ...DEFAULT_DATA,
-        ...cloudData,
-        openedDays: mergedOpened
-      };
+    function loadDraftData() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const saved = localStorage.getItem(STORAGE_KEY_DRAFT);
+        if (saved) return JSON.parse(saved);
       } catch (e) {}
-      renderHeader();
-      renderCalendar();
-    };
-
-    // Cargar estado desde URL (si viene compartido) o almacenamiento local
-    function loadState() {
-      try {
-        const hash = window.location.hash;
-        if (hash && hash.startsWith("#data=")) {
-          const encoded = hash.replace("#data=", "");
-          const decodedJson = decodeURIComponent(escape(atob(encoded)));
-          const parsed = JSON.parse(decodedJson);
-          if (parsed && Array.isArray(parsed.days)) {
-            return { ...DEFAULT_DATA, ...parsed };
-          }
-        }
-      } catch (e) {
-        console.warn("No se pudo leer enlace compartido, cargando local:", e);
-      }
-
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          return { ...DEFAULT_DATA, ...parsed };
-        }
-      } catch (e) {
-        console.warn("Error leyendo localStorage:", e);
-      }
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      return JSON.parse(JSON.stringify(DEFAULT_CALENDAR_DATA));
     }
 
-    function saveState() {
+    function saveDraftData() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.warn("No se pudo guardar localmente:", e);
-      }
-      if (window.cloudSync && window.cloudSync.enabled) {
-        window.cloudSync.save(appState);
-      }
+        localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(CALENDAR_DATA));
+      } catch (e) {}
     }
 
-    // Verificar si un día está bloqueado según fecha real (se abre a partir del 1 de diciembre)
-    function isDayLocked(dayNumber) {
-      if (!appState.lockFutureDays || isEditMode) return false;
+    function loadOpenedDays() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_OPENED);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function saveOpenedDays() {
+      try {
+        localStorage.setItem(STORAGE_KEY_OPENED, JSON.stringify(openedDays));
+      } catch (e) {}
+    }
+
+    function isDayLocked(dayNum) {
+      if (isEditMode) return false;
+      if (!CALENDAR_DATA.lockFutureDays) return false;
       const now = new Date();
-      const month = now.getMonth(); // 0 = Enero ... 10 = Noviembre, 11 = Diciembre
-      const currentDay = now.getDate();
+      const month = now.getMonth();
+      const date = now.getDate();
+      if (month < 11) return true;
+      if (month === 11 && dayNum > date) return true;
+      return false;
+    }
 
-      // Si estamos en diciembre (mes 11), solo permite abrir hasta el día actual
-      if (month === 11) {
-        return dayNumber > currentDay;
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById("btn-toggle-edit");
+      const label = document.getElementById("edit-btn-label");
+      if (btn && label) {
+        if (isEditMode) {
+          btn.classList.remove("bg-wine-800", "text-cream-50", "border", "border-gold-400/35");
+          btn.classList.add("bg-rose-600", "text-white");
+          label.textContent = "Editando (Haz clic en cualquier día)";
+          showToast("Modo edición activo: toca cualquier día para editarlo ✏️");
+        } else {
+          btn.classList.remove("bg-rose-600", "text-white");
+          btn.classList.add("bg-wine-800", "text-cream-50", "border", "border-gold-400/35");
+          label.textContent = "Probar como mi novia (Candados activos)";
+          showToast("Vista previa de tu novia activa (con candados por fecha) 🔒");
+        }
       }
-
-      // Si es antes de diciembre (enero a noviembre), TODOS los días (incluyendo el 1) están bloqueados
-      return true;
+      renderCalendar();
     }
 
-    // Renderizar cabecera y progreso
+    function openHeaderEditor() {
+      document.getElementById("input-recipient").value = CALENDAR_DATA.recipient;
+      document.getElementById("input-sender").value = CALENDAR_DATA.sender;
+      document.getElementById("input-title").value = CALENDAR_DATA.title;
+      document.getElementById("input-subtitle").value = CALENDAR_DATA.subtitle;
+      const modal = document.getElementById("header-editor-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeHeaderEditor() {
+      const modal = document.getElementById("header-editor-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveHeaderEdit() {
+      CALENDAR_DATA.recipient = document.getElementById("input-recipient").value.trim() || "Mi Amor";
+      CALENDAR_DATA.sender = document.getElementById("input-sender").value.trim() || "Quien más te ama";
+      CALENDAR_DATA.title = document.getElementById("input-title").value.trim() || "24 Días de Nuestro Amor";
+      CALENDAR_DATA.subtitle = document.getElementById("input-subtitle").value.trim();
+      saveDraftData();
+      renderHeader();
+      closeHeaderEditor();
+      showToast("Nombres y portada guardados ❤️");
+    }
+
+    function openDayEditor(dayNum) {
+      const dayData = CALENDAR_DATA.days.find((d) => d.day === dayNum);
+      if (!dayData) return;
+      currentEditingDay = dayNum;
+      document.getElementById("edit-day-num").textContent = dayNum;
+      document.getElementById("input-day-tag").value = dayData.tag || "";
+      document.getElementById("input-day-icon").value = dayData.icon || "heart";
+      document.getElementById("input-day-title").value = dayData.title || "";
+      document.getElementById("input-day-message").value = dayData.message || "";
+      const modal = document.getElementById("day-editor-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDayEditor() {
+      const modal = document.getElementById("day-editor-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      currentEditingDay = null;
+    }
+
+    function previewCurrentEditingDay() {
+      if (!currentEditingDay) return;
+      const tempItem = {
+        day: currentEditingDay,
+        tag: document.getElementById("input-day-tag").value.trim() || "Carta de Amor",
+        icon: document.getElementById("input-day-icon").value || "heart",
+        title: document.getElementById("input-day-title").value.trim() || "Título",
+        message: document.getElementById("input-day-message").value.trim() || ""
+      };
+      openSurpriseModal(tempItem);
+    }
+
+    function saveDayEdit() {
+      if (!currentEditingDay) return;
+      const idx = CALENDAR_DATA.days.findIndex((d) => d.day === currentEditingDay);
+      if (idx !== -1) {
+        CALENDAR_DATA.days[idx].tag = document.getElementById("input-day-tag").value.trim();
+        CALENDAR_DATA.days[idx].icon = document.getElementById("input-day-icon").value;
+        CALENDAR_DATA.days[idx].title = document.getElementById("input-day-title").value.trim();
+        CALENDAR_DATA.days[idx].message = document.getElementById("input-day-message").value.trim();
+        saveDraftData();
+        renderCalendar();
+        showToast(`Día ${currentEditingDay} guardado ✅`);
+      }
+      closeDayEditor();
+    }
+
+    function exportCleanHTML() {
+      const docClone = document.documentElement.cloneNode(true);
+      const toolbar = docClone.querySelector("#editor-toolbar");
+      if (toolbar) toolbar.remove();
+      const dayEditor = docClone.querySelector("#day-editor-modal");
+      if (dayEditor) dayEditor.remove();
+      const headerEditor = docClone.querySelector("#header-editor-modal");
+      if (headerEditor) headerEditor.remove();
+
+      let htmlString = "<!DOCTYPE html>\n" + docClone.outerHTML;
+      const serializedData = JSON.stringify(CALENDAR_DATA, null, 2);
+
+      htmlString = htmlString.replace(
+        /const DEFAULT_CALENDAR_DATA = \{[\s\S]*?\n    \};/,
+        `const DEFAULT_CALENDAR_DATA = ${serializedData};`
+      );
+      htmlString = htmlString.replace(
+        /let CALENDAR_DATA = loadDraftData\(\);/,
+        `let CALENDAR_DATA = JSON.parse(JSON.stringify(DEFAULT_CALENDAR_DATA));`
+      );
+      htmlString = htmlString.replace(
+        /let isEditMode = true;/,
+        `let isEditMode = false;`
+      );
+
+      const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("¡Descargado index.html listo para subir a GitHub! 🚀");
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "bg-wine-900/95 text-cream-50 border border-gold-400/50 px-5 py-3 rounded-2xl shadow-2xl text-sm text-center backdrop-blur-md animate-modal";
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
     function renderHeader() {
-      document.getElementById("hero-recipient").textContent = appState.recipient;
-      document.getElementById("hero-title").textContent = appState.title;
-      document.getElementById("hero-subtitle").textContent = appState.subtitle;
-      document.getElementById("footer-sender").textContent = appState.sender;
-      document.getElementById("modal-sender").textContent = appState.sender;
-      document.getElementById("date-lock-toggle").checked = !!appState.lockFutureDays;
-
-      const openedCount = appState.openedDays.length;
-      const pct = Math.round((openedCount / 24) * 100);
-      document.getElementById("progress-bar").style.width = `${pct}%`;
-      document.getElementById("progress-text").textContent = `${openedCount}/24`;
+      document.getElementById("header-recipient").textContent = CALENDAR_DATA.recipient;
+      document.getElementById("header-title").textContent = CALENDAR_DATA.title;
+      document.getElementById("header-subtitle").textContent = CALENDAR_DATA.subtitle;
+      document.getElementById("footer-sender").textContent = CALENDAR_DATA.sender;
+      updateProgress();
     }
 
-    // Renderizar las 24 puertas
+    function updateProgress() {
+      const count = openedDays.length;
+      const pct = Math.round((count / 24) * 100);
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+      document.getElementById("progress-text").textContent = `${count}/24`;
+    }
+
     function renderCalendar() {
       const grid = document.getElementById("calendar-grid");
       grid.innerHTML = "";
 
-      appState.days.forEach((item, index) => {
-        const isOpened = appState.openedDays.includes(item.day);
+      CALENDAR_DATA.days.forEach((item, index) => {
+        const isOpen = !isEditMode && openedDays.includes(item.day);
         const locked = isDayLocked(item.day);
-        const isSpecialDay = item.day === 24 || item.day === 14 || item.day === 1;
+
+        const isAltColor = index % 4 === 1 || index % 4 === 2;
+        const frontGradient = isAltColor
+          ? "from-pine-900 via-pine-800 to-pine-900"
+          : "from-wine-900 via-wine-800 to-wine-900";
 
         const card = document.createElement("div");
-        card.className = `door-perspective h-40 sm:h-44 select-none`;
+        card.className = `door-perspective relative h-44 sm:h-48 rounded-3xl select-none ${
+          isOpen ? "is-open" : ""
+        } ${locked ? "is-locked opacity-85" : "cursor-pointer"} ${
+          isEditMode ? "ring-2 ring-gold-400/70" : ""
+        }`;
 
-        const innerWrapper = document.createElement("div");
-        innerWrapper.className = `door-card relative w-full h-full rounded-2xl cursor-pointer transition-transform duration-300 ${isOpened ? "is-opened" : ""} ${locked ? "is-locked opacity-85" : "hover:-translate-y-1"}`;
-        innerWrapper.onclick = () => handleDoorClick(item.day, index);
+        card.onclick = () => handleDoorClick(item.day);
 
-        // Interior de la puerta (lo que se ve cuando ya está abierta)
-        const doorBack = document.createElement("div");
-        doorBack.className = "absolute inset-0 rounded-2xl bg-gradient-to-br from-cream-50 to-cream-200 text-wine-950 p-3.5 flex flex-col items-center justify-between text-center border-2 border-gold-400 shadow-inner";
-        doorBack.innerHTML = `
-          <div class="w-full flex items-center justify-between text-[11px] font-bold text-wine-800/70">
-            <span>DÍA ${item.day}</span>
-            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-700"></i>
-          </div>
-          <div class="my-auto">
-            <div class="inline-flex p-2 rounded-full bg-wine-900/10 text-wine-900 mb-1">
-              <i data-lucide="${item.icon || "heart"}" class="w-4 h-4"></i>
+        card.innerHTML = `
+          <!-- Interior revelado -->
+          <div class="absolute inset-0 rounded-3xl bg-cream-50 text-wine-950 p-4 flex flex-col items-center justify-between text-center gold-border-strong shadow-inner">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-wine-700/70">Día ${item.day}</span>
+            <div class="w-9 h-9 rounded-full bg-wine-800/10 text-wine-800 flex items-center justify-center">
+              <i data-lucide="${item.icon || 'heart'}" class="w-4 h-4"></i>
             </div>
-            <p class="font-serif font-bold text-sm sm:text-base leading-tight line-clamp-2 text-wine-950">${escapeHtml(item.title)}</p>
-          </div>
-          <span class="text-[10px] uppercase tracking-wider font-semibold text-wine-800 underline">Ver carta</span>
-        `;
-
-        // Puerta frontal (cerrada)
-        const frontBg = isSpecialDay
-          ? "bg-gradient-to-br from-wine-800 via-wine-900 to-wine-950 gold-border-strong"
-          : index % 3 === 0
-          ? "bg-gradient-to-br from-pine-900 to-pine-950 gold-border"
-          : "bg-gradient-to-br from-wine-900 to-wine-950 gold-border";
-
-        const doorFront = document.createElement("div");
-        doorFront.className = `door-front rounded-2xl ${frontBg} p-4 flex flex-col items-center justify-between text-center shadow-lg`;
-
-        doorFront.innerHTML = `
-          <div class="w-full flex items-center justify-between">
-            <span class="text-[10px] uppercase tracking-widest text-gold-300/70 font-medium">Dic</span>
-            ${
-              isEditMode
-                ? `<span class="px-2 py-0.5 rounded-full bg-gold-400 text-wine-950 text-[10px] font-bold">Editar</span>`
-                : locked
-                ? `<i data-lucide="lock" class="w-3.5 h-3.5 text-gold-300/60"></i>`
-                : `<i data-lucide="${item.icon || "sparkles"}" class="w-3.5 h-3.5 text-gold-300/80"></i>`
-            }
+            <p class="font-serif font-bold text-sm leading-snug line-clamp-2 text-wine-950">${item.title}</p>
+            <span class="text-[11px] font-semibold text-gold-600 underline">Leer carta</span>
           </div>
 
-          <div class="my-auto">
-            <span class="font-serif text-4xl sm:text-5xl font-bold ${isSpecialDay ? "text-gold-300" : "text-cream-50"} drop-shadow">
-              ${item.day}
-            </span>
-          </div>
+          <!-- Puerta frontal -->
+          <div class="door-front door-card absolute inset-0 rounded-3xl bg-gradient-to-br ${frontGradient} gold-border p-4 flex flex-col items-center justify-between shadow-xl">
+            <div class="w-full flex items-center justify-between text-gold-300/70">
+              <span class="text-[10px] uppercase tracking-widest font-semibold">Dic</span>
+              ${
+                isEditMode
+                  ? '<i data-lucide="pen-line" class="w-3.5 h-3.5 text-gold-300"></i>'
+                  : locked
+                  ? '<i data-lucide="lock" class="w-3.5 h-3.5 text-cream-200/50"></i>'
+                  : '<i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-400"></i>'
+              }
+            </div>
 
-          <div class="w-full">
-            <div class="h-px w-10 mx-auto bg-gold-400/30 mb-1.5"></div>
-            <span class="text-[10px] uppercase tracking-widest text-gold-200/80 block truncate">
-              ${isEditMode ? escapeHtml(item.title) : locked ? `${item.day} de Dic` : "Abrir sorpresa"}
-            </span>
+            <div class="my-auto text-center px-1">
+              <span class="font-serif text-4xl sm:text-5xl font-bold ${
+                item.day === 24 ? "text-gold-300" : "text-cream-50"
+              } drop-shadow block">${item.day}</span>
+              ${
+                isEditMode
+                  ? `<span class="text-[11px] text-cream-100/85 line-clamp-1 mt-1 block font-medium">${item.title}</span>`
+                  : ""
+              }
+            </div>
+
+            <div class="w-full text-center">
+              <span class="text-[10px] uppercase tracking-widest ${
+                isEditMode ? "text-gold-300 font-bold" : locked ? "text-cream-200/45" : "text-gold-300/90"
+              }">
+                ${isEditMode ? "Clic para editar" : locked ? `${item.day} de Dic` : "Abrir sorpresa"}
+              </span>
+            </div>
           </div>
         `;
 
-        innerWrapper.appendChild(doorBack);
-        innerWrapper.appendChild(doorFront);
-        card.appendChild(innerWrapper);
         grid.appendChild(card);
       });
 
@@ -848,76 +662,58 @@
       }
     }
 
-    // Manejar clic en una puerta
-    function handleDoorClick(dayNumber, index) {
+    function handleDoorClick(dayNum) {
       if (isEditMode) {
-        openEditDayModal(index);
+        openDayEditor(dayNum);
         return;
       }
 
-      const dayObj = appState.days[index];
-      if (!dayObj) return;
-
-      // Verificar si está bloqueado por fecha
-      if (isDayLocked(dayObj.day)) {
-        if (dayObj.day === 1) {
+      if (isDayLocked(dayNum)) {
+        if (dayNum === 1) {
           showToast("¡Aún no es momento! Esta primera sorpresa se abrirá el 1 de diciembre ❤️");
         } else {
-          showToast(`¡Paciencia, mi amor! Esta puerta se abrirá el ${dayObj.day} de diciembre ❤️`);
+          showToast(`¡Paciente mi amor! Esta puerta se abrirá el ${dayNum} de diciembre ❤️`);
         }
         return;
       }
 
-      // Marcar como abierto si aún no lo estaba
-      const wasClosed = !appState.openedDays.includes(dayObj.day);
-      if (wasClosed) {
-        appState.openedDays.push(dayObj.day);
-        saveState();
-        renderHeader();
+      const dayData = CALENDAR_DATA.days.find((d) => d.day === dayNum);
+      if (!dayData) return;
+
+      const firstTime = !openedDays.includes(dayNum);
+      if (firstTime) {
+        openedDays.push(dayNum);
+        saveOpenedDays();
+        updateProgress();
         renderCalendar();
-        setTimeout(() => {
-          triggerCelebration();
-          openSurpriseModal(dayObj);
-        }, 420);
-      } else {
-        openSurpriseModal(dayObj);
+
+        if (window.confetti) {
+          confetti({
+            particleCount: 55,
+            spread: 65,
+            origin: { y: 0.65 },
+            colors: ["#e5be53", "#f3d88c", "#8c263b", "#fdfbf7"]
+          });
+        }
       }
+
+      openSurpriseModal(dayData);
     }
 
-    // Abrir Modal de Sorpresa
-    function openSurpriseModal(dayObj) {
-      currentOpenedDayNumber = dayObj.day;
-      document.getElementById("modal-day-number").textContent = dayObj.day;
-      document.getElementById("modal-day-title").textContent = dayObj.title;
-      document.getElementById("modal-day-category").textContent = dayObj.category || "Sorpresa";
-      document.getElementById("modal-day-message").textContent = dayObj.message;
+    function openSurpriseModal(item) {
+      document.getElementById("modal-day-badge").textContent = item.day;
+      document.getElementById("modal-tag").textContent = item.tag || "Sorpresa";
+      document.getElementById("modal-title").textContent = item.title;
+      document.getElementById("modal-message").textContent = item.message;
+      document.getElementById("modal-signature").textContent = CALENDAR_DATA.sender;
 
-      const voucherBox = document.getElementById("modal-voucher-box");
-      if (dayObj.voucher && dayObj.voucher.trim() !== "") {
-        voucherBox.classList.remove("hidden");
-        document.getElementById("modal-day-voucher").textContent = dayObj.voucher;
-      } else {
-        voucherBox.classList.add("hidden");
-      }
-
-      const iconEl = document.getElementById("modal-day-icon");
-      iconEl.setAttribute("data-lucide", dayObj.icon || "gift");
-
-      // Mostrar botón rápido de edición solo si el admin está autenticado
-      const quickEditBtn = document.getElementById("modal-quick-edit-btn");
-      if (isAdminAuthorized) {
-        quickEditBtn.classList.remove("hidden");
-        quickEditBtn.classList.add("flex");
-      } else {
-        quickEditBtn.classList.add("hidden");
-        quickEditBtn.classList.remove("flex");
-      }
+      const iconWrapper = document.getElementById("modal-icon-wrapper");
+      iconWrapper.innerHTML = `<i data-lucide="${item.icon || 'heart'}" class="w-8 h-8"></i>`;
+      if (window.lucide) window.lucide.createIcons();
 
       const modal = document.getElementById("surprise-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-
-      if (window.lucide) window.lucide.createIcons();
     }
 
     function closeSurpriseModal() {
@@ -926,294 +722,24 @@
       modal.classList.remove("flex");
     }
 
-    function switchToEditCurrentDay() {
-      if (currentOpenedDayNumber === null) return;
-      const idx = appState.days.findIndex((d) => d.day === currentOpenedDayNumber);
-      closeSurpriseModal();
-      if (!isEditMode) toggleEditMode();
-      if (idx !== -1) openEditDayModal(idx);
-    }
-
-    // Efecto de confeti dorado y rojo
-    function triggerCelebration() {
-      if (typeof confetti === "function") {
-        confetti({
-          particleCount: 65,
-          spread: 70,
-          origin: { y: 0.65 },
-          colors: ["#D4AF37", "#F5E6C4", "#8C1D38", "#FFFFFF"]
-        });
-      }
-    }
-
-    // =========================================================================
-    // MODO EDICIÓN Y ADMINISTRACIÓN (/admin)
-    // =========================================================================
-    function openAdminLoginModal() {
-      document.getElementById("admin-pin-input").value = "";
-      document.getElementById("admin-pin-error").classList.add("hidden");
-      const modal = document.getElementById("admin-login-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      setTimeout(() => document.getElementById("admin-pin-input").focus(), 100);
-    }
-
-    function closeAdminLoginModal() {
-      const modal = document.getElementById("admin-login-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function verifyAdminPin(e) {
-      e.preventDefault();
-      const entered = document.getElementById("admin-pin-input").value.trim();
-      const validPin = appState.adminPin || "2412";
-      if (entered === validPin) {
-        isAdminAuthorized = true;
-        closeAdminLoginModal();
-        const floating = document.getElementById("admin-floating-controls");
-        floating.classList.remove("hidden");
-        floating.classList.add("flex");
-        if (!isEditMode) toggleEditMode();
-        showToast("Bienvenido al Panel de Administración ✨");
-      } else {
-        document.getElementById("admin-pin-error").classList.remove("hidden");
-      }
-    }
-
-    function openAdminPinModal() {
-      document.getElementById("new-admin-pin-input").value = "";
-      const modal = document.getElementById("change-pin-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeAdminPinModal() {
-      const modal = document.getElementById("change-pin-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function saveNewAdminPin(e) {
-      e.preventDefault();
-      const newPin = document.getElementById("new-admin-pin-input").value.trim();
-      if (newPin.length >= 4) {
-        appState.adminPin = newPin;
-        saveState();
-        closeAdminPinModal();
-        showToast("Nuevo PIN guardado correctamente 🔒");
-      }
-    }
-
-    function toggleEditMode() {
-      if (!isAdminAuthorized) {
-        openAdminLoginModal();
-        return;
-      }
-      isEditMode = !isEditMode;
-      const banner = document.getElementById("edit-banner");
-      const label = document.getElementById("edit-btn-label");
-      const headerTrigger = document.getElementById("edit-header-trigger");
-
-      if (isEditMode) {
-        banner.classList.remove("hidden");
-        headerTrigger.classList.remove("hidden");
-        label.textContent = "Vista Previa Novia";
-      } else {
-        banner.classList.add("hidden");
-        headerTrigger.classList.add("hidden");
-        label.textContent = "Volver a Editar";
-      }
-      renderCalendar();
-    }
-
-    function toggleDateLock(checked) {
-      appState.lockFutureDays = checked;
-      saveState();
-      renderCalendar();
-      showToast(checked ? "Bloqueo por fecha activado (se abre desde el 1 de dic)" : "Todas las puertas desbloqueadas");
-    }
-
-    function openEditDayModal(index) {
-      const dayObj = appState.days[index];
-      document.getElementById("edit-day-index").value = index;
-      document.getElementById("edit-modal-day-num").textContent = dayObj.day;
-      document.getElementById("edit-day-category").value = dayObj.category || "Carta de Amor";
-      document.getElementById("edit-day-icon").value = dayObj.icon || "heart";
-      document.getElementById("edit-day-title").value = dayObj.title;
-      document.getElementById("edit-day-message").value = dayObj.message;
-      document.getElementById("edit-day-voucher").value = dayObj.voucher || "";
-
-      const modal = document.getElementById("edit-day-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeEditDayModal() {
-      const modal = document.getElementById("edit-day-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function saveDayEdit(e) {
-      e.preventDefault();
-      const index = parseInt(document.getElementById("edit-day-index").value, 10);
-      appState.days[index] = {
-        ...appState.days[index],
-        category: document.getElementById("edit-day-category").value,
-        icon: document.getElementById("edit-day-icon").value,
-        title: document.getElementById("edit-day-title").value.trim(),
-        message: document.getElementById("edit-day-message").value.trim(),
-        voucher: document.getElementById("edit-day-voucher").value.trim()
-      };
-      saveState();
-      renderCalendar();
-      closeEditDayModal();
-      showToast(`Día ${appState.days[index].day} actualizado con amor ✨`);
-    }
-
-    function openHeaderEditModal() {
-      document.getElementById("input-recipient").value = appState.recipient;
-      document.getElementById("input-sender").value = appState.sender;
-      document.getElementById("input-title").value = appState.title;
-      document.getElementById("input-subtitle").value = appState.subtitle;
-
-      const modal = document.getElementById("edit-header-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeHeaderEditModal() {
-      const modal = document.getElementById("edit-header-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function saveHeaderEdit(e) {
-      e.preventDefault();
-      appState.recipient = document.getElementById("input-recipient").value.trim();
-      appState.sender = document.getElementById("input-sender").value.trim();
-      appState.title = document.getElementById("input-title").value.trim();
-      appState.subtitle = document.getElementById("input-subtitle").value.trim();
-      saveState();
-      renderHeader();
-      closeHeaderEditModal();
-      showToast("Dedicatoria principal actualizada ❤️");
-    }
-
-    function resetAllProgress() {
-      appState.openedDays = [];
-      saveState();
-      renderHeader();
-      renderCalendar();
-      showToast("Todas las puertas se han cerrado nuevamente");
-    }
-
-    // =========================================================================
-    // COMPARTIR ENLACE CODIFICADO Y RESTAURAR
-    // =========================================================================
-    function openShareModal() {
-      const dataToShare = {
-        ...appState,
-        openedDays: [] // Al compartirlo, empieza cerrado para que ella lo abra
-      };
-      const jsonStr = JSON.stringify(dataToShare);
-      const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
-      const baseUrl = window.location.href.split("#")[0];
-      const fullUrl = `${baseUrl}#data=${base64}`;
-
-      document.getElementById("share-url-input").value = fullUrl;
-      document.getElementById("copy-feedback").classList.add("hidden");
-
-      const modal = document.getElementById("share-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function closeShareModal() {
-      const modal = document.getElementById("share-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function copyShareUrl() {
-      const input = document.getElementById("share-url-input");
-      input.select();
-      input.setSelectionRange(0, 99999);
-      try {
-        document.execCommand("copy");
-        document.getElementById("copy-feedback").classList.remove("hidden");
-      } catch (err) {
-        showToast("Selecciona el enlace y cópialo manualmente");
-      }
-    }
-
-    function resetToDefaultTemplate() {
-      localStorage.removeItem(STORAGE_KEY);
-      window.location.hash = "";
-      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      renderHeader();
-      renderCalendar();
-      closeShareModal();
-      showToast("Plantilla restaurada a los valores originales");
-    }
-
-    // Notificación Toast
-    let toastTimeout = null;
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toast-message").textContent = msg;
-      toast.classList.remove("hidden");
-      toast.classList.add("flex");
-      if (window.lucide) window.lucide.createIcons();
-
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add("hidden");
-        toast.classList.remove("flex");
-      }, 3600);
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    // =========================================================================
-    // CUENTA REGRESIVA HACIA EL 1 DE DICIEMBRE O HACIA NAVIDAD (25 DE DICIEMBRE)
-    // =========================================================================
     function updateCountdown() {
       const now = new Date();
-      const currentYear = now.getFullYear();
-      const month = now.getMonth(); // 11 = Diciembre
-      const date = now.getDate();
+      const year = now.getFullYear();
+      const label = document.getElementById("countdown-label");
+      let target;
 
-      let targetDate;
-      if (month < 11) {
-        // Antes de diciembre (ej. noviembre): contar hacia el 1 de diciembre a las 00:00
-        targetDate = new Date(currentYear, 11, 1, 0, 0, 0);
-        document.getElementById("countdown-label").textContent = "Falta para abrir tu primera sorpresa el 1 de diciembre";
-      } else if (month === 11 && date < 25) {
-        // Durante diciembre (del 1 al 24): contar hacia Navidad
-        targetDate = new Date(currentYear, 11, 25, 0, 0, 0);
-        document.getElementById("countdown-label").textContent = "Cuenta regresiva para Navidad";
-      } else if (month === 11 && date === 25) {
-        // Exactamente el 25 de diciembre
-        document.getElementById("countdown-label").textContent = "¡Hoy es Navidad, Mi Amor! 🎄✨";
-        document.getElementById("cd-days").textContent = "00";
-        document.getElementById("cd-hours").textContent = "00";
-        document.getElementById("cd-mins").textContent = "00";
-        document.getElementById("cd-secs").textContent = "00";
-        return;
+      if (now.getMonth() < 11) {
+        target = new Date(year, 11, 1, 0, 0, 0);
+        if (label) label.textContent = "Falta para abrir tu primera sorpresa el 1 de diciembre";
+      } else if (now.getMonth() === 11 && now.getDate() < 25) {
+        target = new Date(year, 11, 25, 0, 0, 0);
+        if (label) label.textContent = "Cuenta regresiva para Navidad";
       } else {
-        // Después del 25 de diciembre: apuntar al 1 de diciembre del siguiente año
-        targetDate = new Date(currentYear + 1, 11, 1, 0, 0, 0);
-        document.getElementById("countdown-label").textContent = "Falta para abrir tu primera sorpresa el 1 de diciembre";
+        target = new Date(year + 1, 11, 1, 0, 0, 0);
+        if (label) label.textContent = "Cuenta regresiva para el próximo diciembre";
       }
 
-      const diff = targetDate - now;
+      const diff = Math.max(0, target - now);
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / 1000 / 60) % 60);
@@ -1225,10 +751,7 @@
       document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
     }
 
-    // =========================================================================
-    // PARTÍCULAS DE NIEVE SUAVES EN CANVAS
-    // =========================================================================
-    function initSnowCanvas() {
+    function initSnow() {
       const canvas = document.getElementById("snow-canvas");
       const ctx = canvas.getContext("2d");
       let width = (canvas.width = window.innerWidth);
@@ -1239,55 +762,43 @@
         height = canvas.height = window.innerHeight;
       });
 
-      const flakes = Array.from({ length: 55 }, () => ({
+      const flakes = Array.from({ length: 48 }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: Math.random() * 2.4 + 0.8,
-        speedY: Math.random() * 0.7 + 0.25,
-        speedX: Math.random() * 0.4 - 0.2,
-        opacity: Math.random() * 0.55 + 0.2
+        r: Math.random() * 2.2 + 0.8,
+        speedY: Math.random() * 0.6 + 0.25,
+        speedX: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.5 + 0.2
       }));
 
-      function drawSnow() {
+      function draw() {
         ctx.clearRect(0, 0, width, height);
         flakes.forEach((f) => {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(253, 251, 247, ${f.opacity})`;
+          ctx.fillStyle = `rgba(253, 251, 247, ${f.alpha})`;
           ctx.fill();
 
           f.y += f.speedY;
           f.x += f.speedX;
-
           if (f.y > height) {
             f.y = -5;
             f.x = Math.random() * width;
           }
-          if (f.x > width) f.x = 0;
-          if (f.x < 0) f.x = width;
         });
-        requestAnimationFrame(drawSnow);
+        requestAnimationFrame(draw);
       }
-
-      drawSnow();
+      draw();
     }
 
-    // Inicializar al cargar la página
-    window.onload = function () {
+    window.addEventListener("DOMContentLoaded", () => {
       renderHeader();
       renderCalendar();
       updateCountdown();
       setInterval(updateCountdown, 1000);
-      initSnowCanvas();
-      if (window.lucide) {
-        window.lucide.createIcons();
-      }
-
-      // Si entra con ?admin, #admin o /admin, pedir PIN de administrador
-      if (checkAdminRoute()) {
-        openAdminLoginModal();
-      }
-    };
+      initSnow();
+      if (window.lucide) window.lucide.createIcons();
+    });
   </script>
 </body>
 </html>
