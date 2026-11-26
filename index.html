@@ -550,6 +550,12 @@
         saveDraftData();
         renderCalendar();
         showToast(`Día ${currentEditingDay} guardado ✅`);
+      }
+      closeDayEditor();
+    }
+
+    function exportCleanHTML() {
+      let htmlString = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
       const exportData = JSON.parse(JSON.stringify(CALENDAR_DATA));
       exportData.lockFutureDays = true;
       const serializedData = JSON.stringify(exportData, null, 2);
