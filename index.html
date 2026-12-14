@@ -837,8 +837,8 @@
           day: 14,
           tag: "Nuestra Canción",
           icon: "🎵",
-          title: "Esta canción me recuerda a ti",
-          message: "Cada vez que escucho esta canción pienso en nosotros y en lo bonito que es compartir la vida contigo. Dale play o escanea el código para escucharla juntos.",
+          title: "Nuestro comienzo",
+          message: "Hoy es un día para recordar algo de nuestro comienzo. Te amo",
           image: "foto1.jpg",
           spotifyUrl: "https://open.spotify.com/track/0ZqhB08GsFc4xfV07AsXzE?si=aR4sReJpRgaSpViCQlfzVQ&utm_source=copy-link&sci=spotify%3Acard-config%3A0bxNNgXuvSP1jiAU9nNaKH"
         },
@@ -858,7 +858,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const hasEditParam = urlParams.has('editar');
 
-    let appData = JSON.parse(localStorage.getItem('advent_love_data_v2')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let appData = JSON.parse(localStorage.getItem('advent_love_data_v3')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
     let openedDays = JSON.parse(localStorage.getItem('advent_opened_days_v1')) || [];
     let isEditMode = hasEditParam;
     let unlockAllForPreview = false;
@@ -872,7 +872,7 @@
     }
 
     function saveDataLocally() {
-      localStorage.setItem('advent_love_data_v2', JSON.stringify(appData));
+      localStorage.setItem('advent_love_data_v3', JSON.stringify(appData));
     }
 
     function isDayUnlocked(dayNum) {
