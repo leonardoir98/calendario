@@ -111,7 +111,6 @@
       transform: translateY(-1px);
     }
 
-    /* Switch para desbloquear y probar cajas */
     .switch-wrap {
       display: inline-flex;
       align-items: center;
@@ -176,7 +175,6 @@
       line-height: 1.6;
     }
 
-    /* Panel de cuenta regresiva y progreso */
     .status-panel {
       display: inline-flex;
       flex-wrap: wrap;
@@ -267,7 +265,6 @@
       transition: width 0.5s ease;
     }
 
-    /* Grid de 24 días */
     .calendar-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
@@ -372,6 +369,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
       animation: fadeIn 0.25s ease;
     }
 
@@ -389,8 +387,10 @@
       color: #2c1318;
       width: 100%;
       max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
       border-radius: 24px;
-      padding: 36px 30px;
+      padding: 34px 28px;
       position: relative;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(232, 195, 125, 0.6);
       text-align: center;
@@ -429,20 +429,20 @@
       text-transform: uppercase;
       padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .letter-icon {
-      font-size: 2.6rem;
-      margin-bottom: 10px;
+      font-size: 2.5rem;
+      margin-bottom: 8px;
     }
 
     .letter-title {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 2.1rem;
+      font-size: 2.05rem;
       font-weight: 700;
       color: #3a101a;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       line-height: 1.15;
     }
 
@@ -450,15 +450,101 @@
       width: 60px;
       height: 2px;
       background: #cfa04e;
+      margin: 0 auto 16px;
+    }
+
+    /* Foto estilo Polaroid dentro de la carta */
+    .letter-photo-frame {
+      display: none;
+      background: #ffffff;
+      padding: 10px 10px 16px;
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(58, 16, 26, 0.16);
+      border: 1px solid rgba(207, 160, 78, 0.45);
       margin: 0 auto 18px;
+      max-width: 320px;
+    }
+
+    .letter-photo-frame.visible {
+      display: block;
+    }
+
+    .letter-photo-frame img {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
     }
 
     .letter-body {
-      font-size: 1.03rem;
-      line-height: 1.7;
+      font-size: 1.02rem;
+      line-height: 1.68;
       color: #422026;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       white-space: pre-line;
+    }
+
+    /* Bloque de Spotify + Código QR */
+    .spotify-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: rgba(29, 185, 84, 0.08);
+      border: 1px solid rgba(29, 185, 84, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 0 auto 22px;
+      max-width: 340px;
+    }
+
+    .spotify-box.visible {
+      display: flex;
+    }
+
+    .spotify-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #1DB954;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(29, 185, 84, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .spotify-btn:hover {
+      background: #1ed760;
+      transform: translateY(-2px);
+    }
+
+    .qr-wrapper {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .qr-wrapper img {
+      width: 128px;
+      height: 128px;
+      display: block;
+    }
+
+    .qr-caption {
+      font-size: 0.7rem;
+      color: #55333a;
+      font-weight: 600;
     }
 
     .letter-sign {
@@ -476,8 +562,10 @@
       color: var(--cream);
       width: 100%;
       max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
       border-radius: 22px;
-      padding: 28px;
+      padding: 26px;
       text-align: left;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
@@ -486,36 +574,35 @@
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.8rem;
       color: var(--gold-bright);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .form-group label {
       display: block;
       font-size: 0.8rem;
       color: var(--gold);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-weight: 600;
     }
 
     .form-group input,
-    .form-group textarea,
-    .form-group select {
+    .form-group textarea {
       width: 100%;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--gold-dim);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       color: var(--cream);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     .form-group textarea {
-      min-height: 105px;
+      min-height: 95px;
       resize: vertical;
     }
 
@@ -523,11 +610,10 @@
       display: flex;
       justify-content: flex-end;
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 16px;
       flex-wrap: wrap;
     }
 
-    /* Toast de aviso */
     #toast {
       position: fixed;
       bottom: 24px;
@@ -636,7 +722,25 @@
       <div class="letter-icon" id="modal-icon">❤️</div>
       <h2 class="letter-title" id="modal-title">Título del día</h2>
       <div class="letter-divider"></div>
+
+      <!-- Foto opcional (ej. foto1.jpg) -->
+      <div class="letter-photo-frame" id="modal-photo-frame">
+        <img id="modal-photo" src="" alt="Nuestro recuerdo" />
+      </div>
+
       <p class="letter-body" id="modal-body">Mensaje romántico...</p>
+
+      <!-- Spotify + QR opcional -->
+      <div class="spotify-box" id="modal-spotify-box">
+        <a id="modal-spotify-link" class="spotify-btn" href="#" target="_blank" rel="noopener noreferrer">
+          🎵 Escuchar canción en Spotify
+        </a>
+        <div class="qr-wrapper">
+          <img id="modal-spotify-qr" src="" alt="Código QR de Spotify" />
+          <span class="qr-caption">O escanea el QR con tu cámara</span>
+        </div>
+      </div>
+
       <div class="letter-sign" id="modal-sign">Con todo mi amor ❤️</div>
     </div>
   </div>
@@ -660,6 +764,14 @@
       <div class="form-group">
         <label>Mensaje o descripción del vale</label>
         <textarea id="edit-message"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Archivo de foto opcional (ej. foto1.jpg)</label>
+        <input type="text" id="edit-image" placeholder="foto1.jpg" />
+      </div>
+      <div class="form-group">
+        <label>Link de Spotify opcional (genera botón + QR automático)</label>
+        <input type="url" id="edit-spotify" placeholder="https://open.spotify.com/track/..." />
       </div>
       <div class="editor-actions">
         <button class="btn-tool" onclick="previewCurrentEdit()">👁️ Vista previa carta</button>
@@ -721,7 +833,15 @@
         { day: 11, tag: "Antojo Especial", icon: "🧀", title: "Combo de Naturísimo", message: "Vale para que te comas un delicioso combo de pancitos de pan de yuca y yogurt de Naturísimo." },
         { day: 12, tag: "Regalo Físico", icon: "🎁", title: "¡Regalito sorpresa!", message: "Este es un regalito físico pensado especialmente para ti. Pídeme tu sorpresa hoy mismo." },
         { day: 13, tag: "Noche de Pelis", icon: "🎄", title: "Maratón navideño", message: "Vale por un maratón de 3 películas navideñas que tú elijas para ver juntos, bien abrigados y con snacks." },
-        { day: 14, tag: "Vale Romántico", icon: "🌙", title: "Paseo nocturno", message: "Salgamos a caminar o dar una vuelta en la noche para ver las luces navideñas y conversar sin ver el reloj." },
+        {
+          day: 14,
+          tag: "Nuestra Canción",
+          icon: "🎵",
+          title: "Esta canción me recuerda a ti",
+          message: "Cada vez que escucho esta canción pienso en nosotros y en lo bonito que es compartir la vida contigo. Dale play o escanea el código para escucharla juntos.",
+          image: "foto1.jpg",
+          spotifyUrl: "https://open.spotify.com/track/0ZqhB08GsFc4xfV07AsXzE?si=aR4sReJpRgaSpViCQlfzVQ&utm_source=copy-link&sci=spotify%3Acard-config%3A0bxNNgXuvSP1jiAU9nNaKH"
+        },
         { day: 15, tag: "Cartita", icon: "🌹", title: "Lo que más admiro de ti", message: "Admiro tu forma de querer, tu sonrisa que lo cambia todo y la paz que siento cada vez que estoy contigo." },
         { day: 16, tag: "Vale de Cena", icon: "🍝", title: "Cena hecha con amor", message: "Hoy yo me encargo de la cena para los dos. Tú solo tienes que sentarte y disfrutar." },
         { day: 17, tag: "Deseo", icon: "⭐", title: "Un deseo concedido", message: "Este vale te da el poder de pedir un deseo o capricho hoy y yo haré todo por cumplirlo." },
@@ -738,7 +858,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const hasEditParam = urlParams.has('editar');
 
-    let appData = JSON.parse(localStorage.getItem('advent_love_data_v1')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let appData = JSON.parse(localStorage.getItem('advent_love_data_v2')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
     let openedDays = JSON.parse(localStorage.getItem('advent_opened_days_v1')) || [];
     let isEditMode = hasEditParam;
     let unlockAllForPreview = false;
@@ -752,7 +872,7 @@
     }
 
     function saveDataLocally() {
-      localStorage.setItem('advent_love_data_v1', JSON.stringify(appData));
+      localStorage.setItem('advent_love_data_v2', JSON.stringify(appData));
     }
 
     function isDayUnlocked(dayNum) {
@@ -761,7 +881,7 @@
 
       const now = new Date();
       const currentYear = now.getFullYear();
-      const targetDate = new Date(currentYear, 11, dayNum, 0, 0, 0); // Diciembre es mes 11 en JS
+      const targetDate = new Date(currentYear, 11, dayNum, 0, 0, 0);
       return now >= targetDate;
     }
 
@@ -835,6 +955,41 @@
       document.getElementById('modal-title').textContent = item.title;
       document.getElementById('modal-body').textContent = item.message;
       document.getElementById('modal-sign').textContent = appData.config.signature;
+
+      // Manejo de foto opcional (con respaldo si se subió como .png o .jpeg)
+      const photoFrame = document.getElementById('modal-photo-frame');
+      const photoImg = document.getElementById('modal-photo');
+      if (item.image && item.image.trim() !== '') {
+        const imgName = item.image.trim();
+        photoImg.onerror = function () {
+          if (imgName.endsWith('.jpg')) {
+            this.onerror = () => { photoFrame.classList.remove('visible'); };
+            this.src = imgName.replace(/\.jpg$/i, '.png');
+          } else {
+            photoFrame.classList.remove('visible');
+          }
+        };
+        photoImg.src = imgName;
+        photoFrame.classList.add('visible');
+      } else {
+        photoFrame.classList.remove('visible');
+        photoImg.src = '';
+      }
+
+      // Manejo de link de Spotify + Código QR
+      const spotifyBox = document.getElementById('modal-spotify-box');
+      const spotifyLink = document.getElementById('modal-spotify-link');
+      const spotifyQr = document.getElementById('modal-spotify-qr');
+      if (item.spotifyUrl && item.spotifyUrl.trim() !== '') {
+        const cleanUrl = item.spotifyUrl.trim();
+        spotifyLink.href = cleanUrl;
+        spotifyQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(cleanUrl)}`;
+        spotifyBox.classList.add('visible');
+      } else {
+        spotifyBox.classList.remove('visible');
+        spotifyQr.src = '';
+      }
+
       document.getElementById('letter-modal').classList.add('open');
 
       if (typeof confetti === 'function') {
@@ -892,7 +1047,6 @@
       document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
     }
 
-    /* Funciones de Edición */
     function toggleEditMode() {
       isEditMode = !isEditMode;
       const btn = document.getElementById('toggle-edit-btn');
@@ -928,6 +1082,8 @@
       document.getElementById('edit-icon').value = item.icon;
       document.getElementById('edit-title').value = item.title;
       document.getElementById('edit-message').value = item.message;
+      document.getElementById('edit-image').value = item.image || '';
+      document.getElementById('edit-spotify').value = item.spotifyUrl || '';
       document.getElementById('day-editor-modal').classList.add('open');
     }
 
@@ -937,7 +1093,9 @@
         tag: document.getElementById('edit-tag').value,
         icon: document.getElementById('edit-icon').value || '❤️',
         title: document.getElementById('edit-title').value,
-        message: document.getElementById('edit-message').value
+        message: document.getElementById('edit-message').value,
+        image: document.getElementById('edit-image').value,
+        spotifyUrl: document.getElementById('edit-spotify').value
       });
     }
 
@@ -949,7 +1107,9 @@
           tag: document.getElementById('edit-tag').value.trim() || 'Sorpresa',
           icon: document.getElementById('edit-icon').value.trim() || '❤️',
           title: document.getElementById('edit-title').value.trim() || `Día ${currentEditingDay}`,
-          message: document.getElementById('edit-message').value.trim()
+          message: document.getElementById('edit-message').value.trim(),
+          image: document.getElementById('edit-image').value.trim(),
+          spotifyUrl: document.getElementById('edit-spotify').value.trim()
         };
         saveDataLocally();
         renderCalendar();
@@ -998,7 +1158,6 @@
       showToast('⬇️ Archivo index.html listo descargado');
     }
 
-    /* Partículas de nieve */
     function initSnow() {
       const canvas = document.getElementById('snow-canvas');
       const ctx = canvas.getContext('2d');
