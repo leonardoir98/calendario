@@ -397,6 +397,73 @@
       animation: popUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Diseño especial de cartita navideña para el Día 24 */
+    .letter-card.christmas-letter {
+      background:
+        radial-gradient(circle at top left, rgba(232, 195, 125, 0.22), transparent 40%),
+        radial-gradient(circle at bottom right, rgba(168, 28, 45, 0.14), transparent 45%),
+        linear-gradient(180deg, #fffdf9 0%, #f9efe1 100%);
+      border: 3px double #b32638;
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 6px #fffaf0,
+        0 0 0 9px rgba(232, 195, 125, 0.85),
+        0 0 38px rgba(232, 195, 125, 0.35);
+      padding: 42px 32px 38px;
+    }
+
+    .letter-card.christmas-letter::before,
+    .letter-card.christmas-letter::after {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .letter-card.christmas-letter::before {
+      content: "🎄✨";
+      top: 14px;
+      left: 16px;
+    }
+
+    .letter-card.christmas-letter::after {
+      content: "❄️🎁";
+      bottom: 14px;
+      right: 16px;
+    }
+
+    .letter-card.christmas-letter .letter-tag {
+      background: linear-gradient(135deg, #9e1b2d, #6b111d);
+      color: #f9e2ab;
+      border: 1px solid #e8c37d;
+      box-shadow: 0 4px 14px rgba(158, 27, 45, 0.35);
+    }
+
+    .letter-card.christmas-letter .letter-title {
+      color: #8f1828;
+      font-size: 2.3rem;
+    }
+
+    .letter-card.christmas-letter .letter-divider {
+      width: 90px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #b32638, #e8c37d, #b32638, transparent);
+    }
+
+    .letter-card.christmas-letter .letter-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.32rem;
+      line-height: 1.65;
+      color: #3d1820;
+      font-weight: 500;
+    }
+
+    .letter-card.christmas-letter .letter-sign {
+      color: #8f1828;
+      font-size: 1.5rem;
+      margin-top: 6px;
+    }
+
     @keyframes popUp {
       from { transform: scale(0.9) translateY(16px); opacity: 0; }
       to { transform: scale(1) translateY(0); opacity: 1; }
@@ -723,7 +790,7 @@
       <h2 class="letter-title" id="modal-title">Título del día</h2>
       <div class="letter-divider"></div>
 
-      <!-- Foto opcional (ej. foto1.jpg) -->
+      <!-- Foto opcional (ej. foto1.jpg o imagen2.jpg) -->
       <div class="letter-photo-frame" id="modal-photo-frame">
         <img id="modal-photo" src="" alt="Nuestro recuerdo" />
       </div>
@@ -842,7 +909,7 @@
           image: "foto1.jpg",
           spotifyUrl: "https://open.spotify.com/track/0ZqhB08GsFc4xfV07AsXzE?si=aR4sReJpRgaSpViCQlfzVQ&utm_source=copy-link&sci=spotify%3Acard-config%3A0bxNNgXuvSP1jiAU9nNaKH"
         },
-        { day: 15, tag: "Antojo Especial", icon: "🍟", title: "Heladito y papitas de McDonald's", message: "Vale para que te comas un delicioso heladito con papitas de McDonald's. ¡Invitada por mí!" },
+        { day: 15, tag: "Antojo Especial", icon: "🍟", title: "Heladito y papitas de McDonald's", message: "Vale para que te comas un delicioso heladito con papitas de McDonald's. ¡La combinación perfecta invitada por mí!" },
         { day: 16, tag: "Regalo Especial", icon: "🛍️", title: "Para tu emprendimiento", message: "Este es un regalito para apoyar tu emprendimiento, está en el bolsito blanco. TE AMO Y QUE TENGAS MIL PEDIDOS MÁS ❤️" },
         { day: 17, tag: "Recordatorio", icon: "✨", title: "Un deseo para hoy", message: "Te amo con todo mi corazón. Ojalá hoy te salga todo increíble y tengas un día tan lindo y feliz como te lo mereces. ❤️" },
         { day: 18, tag: "Vale Especial", icon: "🤤", title: "Vale por unas codicias", message: "Vale para que lo canjees cuando tú quieras y vayamos a comernos unas codicias juntos. ¡Hazle captura y guárdalo! 📸❤️" },
@@ -858,14 +925,14 @@
           message: "🎄✨ Será nuestra 3ra Navidad juntos de muchas más que nos esperan. Hoy solo quería recordarte lo especial que eres para mí, lo mucho que te valoro y lo feliz que me haces cada día. ¡Te amo muchísimo, mi amorcito! 🎅🎁❤️",
           image: "imagen2.jpg"
         },
-        { day: 24, tag: "Gran Final • Navidad", icon: "🎄", title: "¡Feliz Navidad, mi amor!", message: "Llegamos al día 24. Gracias por hacer de este año el más bonito de todos. Que esta y todas las Navidades que vengan nos encuentren siempre juntos y felices. ¡Te amo!" }
+        { day: 24, tag: "Gran Final • Feliz Navidad", icon: "🎄", title: "¡Feliz Navidad, mi amor!", message: "🎄✨ ¡Feliz Navidad, mi amorcito! Aunque esta vez no podamos pasarla juntos, quiero que la pases súper bien, rodeada de amor, alegría y momentos bonitos. Te llevo conmigo en cada pensamiento y en cada deseo de esta noche. Gracias por ser parte de mi vida y por hacerme tan feliz. ¡Te amo muchísimo! 🎅🎁❤️" }
       ]
     };
 
     const urlParams = new URLSearchParams(window.location.search);
     const hasEditParam = urlParams.has('editar');
 
-    let appData = JSON.parse(localStorage.getItem('advent_love_data_v3')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let appData = JSON.parse(localStorage.getItem('advent_love_data_v4')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
     let openedDays = JSON.parse(localStorage.getItem('advent_opened_days_v1')) || [];
     let isEditMode = hasEditParam;
     let unlockAllForPreview = false;
@@ -879,7 +946,7 @@
     }
 
     function saveDataLocally() {
-      localStorage.setItem('advent_love_data_v3', JSON.stringify(appData));
+      localStorage.setItem('advent_love_data_v4', JSON.stringify(appData));
     }
 
     function isDayUnlocked(dayNum) {
@@ -957,13 +1024,20 @@
     }
 
     function openLetterModal(item) {
+      const letterCard = document.querySelector('#letter-modal .letter-card');
+      if (item.day === 24) {
+        letterCard.classList.add('christmas-letter');
+      } else {
+        letterCard.classList.remove('christmas-letter');
+      }
+
       document.getElementById('modal-tag').textContent = `DÍA ${item.day} • ${item.tag}`;
       document.getElementById('modal-icon').textContent = item.icon;
       document.getElementById('modal-title').textContent = item.title;
       document.getElementById('modal-body').textContent = item.message;
       document.getElementById('modal-sign').textContent = appData.config.signature;
 
-      // Manejo de foto opcional (con respaldo si se subió como .png o .jpeg)
+      // Manejo de foto opcional (con respaldo si se subió como .png)
       const photoFrame = document.getElementById('modal-photo-frame');
       const photoImg = document.getElementById('modal-photo');
       if (item.image && item.image.trim() !== '') {
@@ -1001,10 +1075,10 @@
 
       if (typeof confetti === 'function') {
         confetti({
-          particleCount: item.day === 24 ? 130 : 55,
-          spread: 70,
+          particleCount: item.day === 24 ? 140 : 55,
+          spread: 75,
           origin: { y: 0.65 },
-          colors: ['#e8c37d', '#d95d74', '#fcf7ef']
+          colors: item.day === 24 ? ['#b32638', '#e8c37d', '#fcf7ef'] : ['#e8c37d', '#d95d74', '#fcf7ef']
         });
       }
     }
